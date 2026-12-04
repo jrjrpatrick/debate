@@ -1934,7 +1934,7 @@ function render(){
 function mockBanner(){ return store.mock ? '<div class="banner">체험 모드 — Firebase 설정 전이라 <b>이 브라우저 안에서만</b> 작동합니다. 같은 브라우저의 다른 탭으로 학생 입장을 시험해 볼 수 있어요.</div>' : ''; }
 
 /* ───────── 홈 ───────── */
-const APP_VER = '2026-12-04 ⑫';   // 화면에 보이는 판 번호 — GitHub에 올린 파일이 최신인지 확인용
+const APP_VER = '2026-12-04 ⑬';   // 화면에 보이는 판 번호 — GitHub에 올린 파일이 최신인지 확인용
 function homeView(){
   const map = document.body.dataset.map;
   app.innerHTML = `${mockBanner()}
@@ -2271,6 +2271,10 @@ function enter(code, host){
     document.body.dataset.map = mapKey(R.map);
     if(IS_HOST){ if(!RO) hostDuties(prevP); }
     else stuDuties();
+    if(IS_HOST && !RO && R.phase === 'end'){
+      if(lastPhase && lastPhase !== 'end'){ ls.set('tg_saved_' + code, null); setTimeout(askExport, 900); }   // 방금 결과 단계로 넘어옴 → 늘 안내
+      else if(!lastPhase && !ls.get('tg_saved_' + code, null)) setTimeout(askExport, 900);                 // 끝난 방을 다시 열었는데 아직 안 받음
+    }
     if(lastPhase && lastPhase !== R.phase){ if(IS_HOST){ beep(523,.15); setTimeout(() => beep(784,.2), 160); } sheet = null; }
     lastPhase = R.phase;
     render();
@@ -2502,7 +2506,7 @@ function hostView(){
   $('stopT').onclick = () => store.updateRoom(ROOM, {rEnd:0});
   if($('peek')) $('peek').onclick = () => { peek = !peek; render(); };
   $('snd').onclick = () => { SOUND = !SOUND; ls.set('tg_sound', SOUND); render(); };
-  let delArm = false; $('del').onclick = async () => { if(!delArm){ delArm = true; $('del').textContent = '정말 지웁니다 — 한 번 더 누르세요'; $('del').style.background = 'var(--bad)'; $('del').style.color = '#fff'; return; }
+  let delArm = false; $('del').onclick = async () => { if(!delArm){ delArm = true; $('del').textContent = ls.get('tg_saved_' + ROOM, null) ? '정말 지웁니다 — 한 번 더 누르세요' : '⚠ 엑셀을 아직 받지 않았어요! 지우면 되살릴 수 없어요 — 그래도 지우려면 한 번 더 누르세요'; $('del').style.background = 'var(--bad)'; $('del').style.color = '#fff'; return; }
     $('del').textContent = '지우는 중…'; await store.deleteRoom(ROOM); if(unwatch) unwatch(); toast('방을 지웠습니다'); R = null; VIEW = 'home'; render(); };
   hostControls();
   app.querySelectorAll('.phasebar [data-back]').forEach(el => el.onclick = () => backModal(el.dataset.back));
@@ -2617,6 +2621,19 @@ async function startR3(){
   const back = R.phase === 'r2' ? {stage:R.stage || 'reveal', mi:R.mi, si:R.si || 0} : (R.r2back || null);
   await store.updateRoom(ROOM, {phase:'r3', r3start:start, r3score:sc, r2back:back, rEnd: now() + DUR.r3*1000, stage:'done'});
 }
+/* 📥 수업 끝 자동 보관: 결과 단계가 되면 엑셀을 받아 두라고 안내한다 (쿠키를 지우거나 다른 기기를 쓰면 이 방을 다시 열기 어렵기 때문) */
+function askExport(){
+  if($('xlsAsk') || !IS_HOST || RO || !R || R.phase !== 'end') return;
+  const d = document.createElement('div'); d.className = 'modal'; d.id = 'xlsAsk';
+  d.innerHTML = `<div class="card" style="max-width:520px"><h3 style="margin:0 0 8px">📥 토론이 끝났어요! 결과를 엑셀로 받아 두세요</h3>
+    <p class="mini" style="line-height:1.7;margin:0 0 12px">학생 글·투표·점검 기록과 생기부 문장(초안)이 엑셀 한 파일로 저장돼요.<br>
+    <b>브라우저 쿠키·사이트 데이터를 지우거나 다른 기기를 쓰면</b> 이 방을 선생님 화면으로 다시 열기 어려우니, 지금 받아 두는 것이 가장 안전해요.</p>
+    <div class="row"><div class="grow"></div><button class="btn" id="xaNo">나중에</button><button class="btn pri" id="xaGo">엑셀로 받기</button></div></div>`;
+  document.body.appendChild(d);
+  d.onclick = e => { if(e.target === d || e.target.id === 'xaNo') d.remove(); };
+  $('xaGo').onclick = () => { try{ exportXlsx(); }catch(e){ console.error(e); toast('엑셀을 만들지 못했어요. 결과 화면의 [엑셀로 받기]를 눌러 주세요'); } d.remove(); };
+}
+window.addEventListener('beforeunload', e => { try{ if(IS_HOST && !RO && R && R.phase === 'end' && ROOM && !ls.get('tg_saved_' + ROOM, null)){ e.preventDefault(); e.returnValue = ''; } }catch(x){} });
 function qrModal(url){
   const d = document.createElement('div'); d.className = 'modal';
   d.innerHTML = `<div class="card" style="text-align:center"><div id="qrBig"></div><div class="code" style="font-family:'Gowun Dodum';font-size:48px;font-weight:800;letter-spacing:.1em;margin-top:8px">${ROOM}</div><p class="muted">카메라로 QR을 찍거나 입장 코드를 넣으세요.</p><button class="btn pri" id="qx">닫기</button></div>`;
@@ -2699,7 +2716,10 @@ function bindResult(host){
   $('copyRec').onclick = () => { const ids = picked(); if(!ids.length) return toast('학생을 골라 주세요');
     const t = ids.map(id => { const p = {id, ...P[id]}; return `${p.num ? p.num + '번 ' : ''}${p.name}\t${recordFor(p)}`; }).join('\n');
     try{ navigator.clipboard.writeText(t).then(() => toast(ids.length + '명의 문장을 복사했어요')).catch(() => toast('복사하지 못했어요')); }catch(e){ toast('복사하지 못했어요'); } };
-  $('xls').onclick = () => {
+  $('xls').onclick = () => exportXlsx();
+}
+/* 결과 엑셀 받기 — 결과 화면 버튼과 '수업 끝 자동 보관' 안내 창이 함께 쓴다 */
+function exportXlsx(){
     const {ind} = calc();
     const parts = p => { const o = {claim:'', reason:[], evid:[], counter:'', rebut:''}; if(p.arg) composeParts(p.arg, p).forEach(x => { if(Array.isArray(o[x.k])) o[x.k].push(x.t); else o[x.k] = x.t; }); return o; };
     const rows = players().map(p => { const o = parts(p);
@@ -2707,8 +2727,9 @@ function bindResult(host){
         p.diagDone ? 'O' : '', p.diagFix || 0, p.likes || 0, ind[p.id] || 0, R.r3start && R.r3start[p.id] && R.r3start[p.id] !== p.team ? 'O' : (R.r3score && p.score != null && R.r3score[p.id] != null && R.r3score[p.id] !== p.score ? `${R.r3score[p.id]}→${p.score}` : ''), p.r3text || '', p.r3why || '', recordFor(p)]; });
     const blob = makeXlsx(['번호','이름','최종 입장','처음 쓴 의견(전체)','근거(이유)','생각 모으기(질문·답)','증거(사례)','출처','예상 반론','반박','스스로 점검','고쳐 쓴 횟수','받은 좋아요','개인 점수','건너감·이동','바뀐 입장','바뀐 이유','생기부 문장(초안)'], rows, [6,9,16,60,40,50,40,24,34,34,9,9,9,9,9,36,36,70]);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `토론광장_${R.grade}-${R.cls}_${new Date().toISOString().slice(0,10)}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
-  };
+  ls.set('tg_saved_' + ROOM, now()); toast('엑셀 파일을 받았어요. 다운로드 폴더를 확인해 주세요');
 }
+
 function recordFor(p){
   const clean = s => String(s||'').replace(/[.。]+\s*$/,'').replace(/\s+/g,' ').trim();
   const out = [];
