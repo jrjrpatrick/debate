@@ -1351,7 +1351,6 @@ body[data-map="night"] .board::before{background:linear-gradient(90deg,rgba(76,1
 .tok.rep .av{background:linear-gradient(#FFE066,#F59F00);color:var(--ink)}
 .tok .crown{font-size:17px;line-height:1;margin-bottom:-1px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 @keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
-.keyi{position:absolute;transform:translate(-50%,-50%);font-size:30px;z-index:4;filter:drop-shadow(0 0 8px rgba(255,212,59,.9)) drop-shadow(0 2px 2px rgba(0,0,0,.3));animation:bob 1.6s infinite}
 @keyframes bob{50%{transform:translate(-50%,-62%)}}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .themes button{border:2.5px solid var(--line);background:#fff;border-radius:14px;padding:5px;font-size:12px;font-weight:700;display:flex;flex-direction:column;gap:4px;align-items:stretch}
@@ -1367,6 +1366,10 @@ body[data-map="night"] .board::before{background:linear-gradient(90deg,rgba(76,1
 .phasebar{display:flex;gap:6px;margin:10px 0}
 .phasebar span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:6px;border-radius:9px;background:#EEF0F4;color:var(--ink2)}
 .phasebar span.on{background:linear-gradient(#FFE066,#FAB005);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.phasebar span.back{cursor:pointer;color:var(--ink)}.phasebar span.back:hover{background:#DDE3EC;box-shadow:inset 0 0 0 2px var(--ink2)}
+.phasebar span.back::before{content:'↩ ';opacity:.6}
+.warnbox{margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFF0F0;border:2px solid #FF8787;color:#C92A2A;font-size:13px}
+.refq ol{margin:6px 0 0 18px;padding:0}.refq li{margin:3px 0}
 .timer{font-family:"Gowun Dodum";font-size:44px;font-weight:800;text-align:center;letter-spacing:.02em}
 .timer.low{color:var(--bad)}
 .guide{background:#F1F3F5;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
@@ -1411,6 +1414,125 @@ table.rec td:nth-child(-n+5),table.rec th:nth-child(-n+5){white-space:nowrap}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 .shake{animation:shake .5s}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ───── 여러 입장(삼자·사자택일) · 가치 수직선 ───── */
+:root{ --C:#2B8A3E; --C2:#D3F9D8; --D:#7048E8; --D2:#E5DBFF; --M:#868E96; --M2:#E9ECEF; --N2:#EEF0F4; --A2b:#DBE4FF; }
+.btn.C{background:var(--C);color:#fff}.btn.D{background:var(--D);color:#fff}
+.board.multi::before{display:none}
+.zones{position:absolute;inset:0;display:flex;z-index:1;pointer-events:none}.zones i{flex:1}
+.zones .zA{background:rgba(76,110,245,.17)}.zones .zB{background:rgba(255,122,26,.17)}.zones .zC{background:rgba(47,158,68,.18)}.zones .zD{background:rgba(112,72,232,.17)}
+.board .mid[style*="left"]{margin-left:-2px}
+.board .lbl.m{transform:translateX(-50%);right:auto;max-width:24%;padding:5px 10px 6px;font-size:clamp(9px,1.35cqw,16px)}
+.board .lbl.C{background:linear-gradient(#51CF66,#2B8A3E)}.board .lbl.D{background:linear-gradient(#9775FA,#6741D9)}
+.board .score.m{transform:translateX(-50%);right:auto}
+.board .stmt{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;max-width:34%;background:rgba(255,255,255,.94);border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-weight:800;font-size:clamp(9px,1.3cqw,15px);text-align:center}
+.ruler{position:absolute;left:0;right:0;bottom:6px;height:24px;z-index:2;pointer-events:none;border-top:3px solid rgba(255,255,255,.95)}
+.ruler span{position:absolute;top:3px;transform:translateX(-50%);font-weight:800;font-size:clamp(9px,1.3cqw,14px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.tok.C .av{background:linear-gradient(#51CF66,#2B8A3E)}.tok.D .av{background:linear-gradient(#9775FA,#6741D9)}.tok.M .av{background:linear-gradient(#ADB5BD,#6B737C)}
+.fighter.C{border-color:var(--C)}.fighter.D{border-color:var(--D)}
+.arena.multi{grid-template-columns:repeat(var(--n),1fr)}
+.fighter .cnt{margin-top:8px;font-weight:800;font-size:18px}
+@media (max-width:700px){.arena.multi{grid-template-columns:1fr}}
+
+/* ───── 방 만들기 ───── */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid var(--line);border-radius:10px;padding:8px 14px;background:#fff;font-weight:700}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg.sm button{padding:4px 10px;font-size:13px}
+.setbox{border:2px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.setbox label{cursor:pointer}
+.setbox select{font:inherit;padding:3px 6px;border-radius:8px;border:2px solid var(--line)}
+.lrow{display:grid;grid-template-columns:1fr 130px 40px;gap:6px;margin:6px 0;align-items:center}
+.lrow.ev{grid-template-columns:110px 1fr 140px 120px 40px}
+.lrow.q{grid-template-columns:1fr 40px}
+.lrow .t{padding:7px 9px}
+.lrow2{display:grid;grid-template-columns:30px 200px 1fr;gap:6px;margin:6px 0;align-items:center}
+.lrow2 .t{padding:8px 10px}
+.dot{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800}
+@media (max-width:700px){.lrow,.lrow.ev,.lrow2{grid-template-columns:1fr}.lrow.q{grid-template-columns:1fr 40px}}
+
+/* ───── 의견 쓰기 ───── */
+.modal .card.wiz,.modal .card.diagc{max-width:980px}
+.wsteps{display:flex;gap:6px;margin:10px 0 12px;flex-wrap:wrap}
+.wsteps span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#EEF0F4;color:var(--ink2)}
+.wsteps span.on{background:var(--ink);color:#fff}.wsteps span.done{background:#D3F9D8;color:#2B8A3E}
+.claimbox{background:#FFF9DB;border:2px solid var(--gold);border-radius:12px;padding:6px 12px;margin-bottom:10px}
+.claim{font-weight:800;font-size:17px}
+.steplbl{font-weight:800;margin:6px 0 4px}
+.slot{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.slot:first-of-type{border-top:0}
+.slotno{font-size:12px;font-weight:800;color:var(--ink2)}
+.sub{margin-top:6px}
+.frame{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0;font-size:16px;line-height:1.5}
+.frame b{white-space:nowrap;font-weight:800}
+.frame textarea.t{flex:1 1 280px;min-height:52px;font-size:16px}
+.frame textarea[readonly]{background:#F8F9FA}
+.hint{font-size:12.5px;color:var(--ink2);margin:-2px 0 8px}
+.echo{background:#FFF3BF;border-radius:10px;padding:6px 10px;font-size:14px;margin:6px 0}
+.srcrow{display:flex;gap:8px;align-items:center;margin:4px 0 6px}.srcrow b{white-space:nowrap}.srcrow .t{padding:7px 10px}
+.opts{margin:4px 0}
+.opt{display:block;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer;background:#fff;font-size:15px;line-height:1.45}
+.opt.on{border-color:var(--ink);background:#FFF9DB}
+.tipbox{background:#E7F5FF;border:2px solid #74C0FC;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.65;margin:8px 0}
+.ladder{background:#fff;border:2px solid #74C0FC;border-radius:12px;padding:10px 12px;margin:8px 0}
+.ladder .lq{font-weight:800;margin:10px 0 4px;color:#1864AB}
+.ladend{background:#D3F9D8;border-radius:10px;padding:8px 10px;margin-top:10px}
+.sidepick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.spk{border:3px solid var(--line);border-radius:16px;padding:12px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:4px}
+.spk b{font-size:17px}.spk span{font-size:13px;color:var(--ink2)}
+.spk.A.on{border-color:var(--A);background:var(--A2)}.spk.B.on{border-color:var(--B);background:var(--B2)}.spk.C.on{border-color:var(--C);background:var(--C2)}.spk.D.on{border-color:var(--D);background:var(--D2)}
+.scalepick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sbtns{display:flex;gap:4px;flex-wrap:wrap}
+.sbtn{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800}
+.sbtn.A{border-color:#BAC8FF}.sbtn.B{border-color:#FFC9A8}.sbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.prev{border:2px solid var(--line);border-radius:12px;padding:12px}
+.legend{margin-top:8px;font-size:12px;display:flex;gap:6px}
+
+/* 글 색칠 */
+.essay{line-height:1.95;font-size:16px}
+.essay .p{padding:2px 3px;border-radius:5px;transition:opacity .2s}
+.p.claim{font-weight:800}.p.reason{background:#FFF3BF}.p.evid{background:#D3F9D8}.p.counter{background:#FFE3E3}.p.rebut{background:#E5DBFF}
+.essay.focus-reason .p:not(.reason):not(.claim){opacity:.35}
+.essay.focus-evid .p:not(.evid):not(.reason){opacity:.35}
+.essay.focus-counter .p:not(.counter):not(.rebut){opacity:.35}
+.srcs{margin-top:10px;font-size:13px;background:#F8F9FA;border-radius:10px;padding:8px 10px}
+.srcs b{display:block;margin-bottom:2px}
+
+/* 스스로 점검 */
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.dleft{border-right:2px dashed var(--line);padding-right:14px}
+@media (max-width:760px){.diag{grid-template-columns:1fr}.dleft{border-right:0;padding-right:0;border-bottom:2px dashed var(--line);padding-bottom:12px}}
+.ck{border:2px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0;font-size:15px;line-height:1.5}
+.ck .yn{display:flex;gap:6px;margin-top:6px}
+.ck.yes{border-color:var(--ok);background:#EBFBEE}.ck.no{border-color:var(--bad);background:#FFF5F5}
+.ck .fix{margin-top:8px;font-size:13.5px;background:#fff;border-radius:8px;padding:6px 8px}
+
+/* 질문 방식 */
+.vno{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;margin-right:6px;vertical-align:1px}
+.qcard{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:#fff}
+.qcard .lq{font-weight:800;margin:2px 0 6px;color:#1864AB}
+.qcard textarea.t{width:100%;min-height:48px;font-size:16px}
+label.qa{display:block;background:#fff;border-radius:8px;padding:6px 8px;margin:5px 0;cursor:pointer;line-height:1.45}
+.connbox{background:#F3F0FF;border:2px dashed #B197FC;border-radius:10px;padding:6px 10px;font-size:13.5px;margin:6px 0}
+.connbox b{margin-right:6px}
+
+/* 이전 방 설정 */
+.prevcfg{margin:12px 0 4px;background:#F1F3F5;border-radius:12px;padding:8px 12px;font-size:14px}
+.pclist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pclist .pc{background:#fff}
+
+/* 선생님 화면: 말풍선으로 의견 보기 */
+.tok .bub.hb{pointer-events:auto;cursor:pointer}
+.tok .bub.hb:hover{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,183,5,.45)}
+#bubTip{position:fixed;z-index:70;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 11px;font-size:14px;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;white-space:normal;word-break:keep-all}
+
+/* 글자 수 표시 */
+.lenc{font-size:12px;color:var(--bad, #E03131);margin:-2px 0 6px;text-align:right}
+.lenc.ok{color:#2B8A3E}
+.lenc.ok::before{content:'✔ '}
+
+.lenset{margin:8px 0 6px;padding:6px 8px;background:#F8F9FA;border-radius:10px}
+.lenset input.num{width:64px;padding:4px 6px;margin:0 2px;text-align:right}
 </style>
 </head>
 <body data-map="spring">
@@ -1418,6 +1540,8 @@ table.rec td:nth-child(-n+5),table.rec th:nth-child(-n+5){white-space:nowrap}
 <script type="module">
 /* ════════════════════════════════════════════════════════════
    토론 광장 — 교사가 논제를 정하면 어느 수업에서나 쓰는 팀 토론 앱
+   입장: 양자택일 · 삼자/사자택일 · 가치 수직선 (교사가 방을 만들 때 고름)
+   의견 쓰기: 주장 → 근거(이유) → 증거(사례)+출처 → 예상 반론·반박 (교사가 넣을 요소를 고름) → 스스로 점검 · 붙여넣기 금지
    흐름: 준비(의견 쓰기) → 1R 우리 팀 논리 읽고 좋아요(최다 3명 대표)
         → 2R 대표 대결(1분씩 발언 · 익명 투표 · 결승) → 3R 최종 선택(건너가기) → 결과
    저장소: 아래 FIREBASE 설정을 채우면 Firebase(실시간), 비워 두면 '체험 모드'(이 브라우저 안에서만)
@@ -1432,7 +1556,7 @@ const FIREBASE = {
   appId: "1:881025534515:web:e99f49704491f78ea5f146"
 };
 
-const PT = { got:10, give:5, readAll:20, readAllTeam:10, voteSame:5, voteOpp:10, win:30, finalWin:60, cross:20, crossTeam:50 };
+const PT = { got:10, give:5, readAll:20, readAllTeam:10, voteSame:5, voteOpp:10, win:30, finalWin:60, cross:20, crossTeam:50, movePt:4 };
 const LIKES = 5, REPS = 3;
 const DUR = { write:300, r1:420, speak:60, r3:180 };
 const TIERS = [{n:500,name:'다이아 상자',e:'💎'},{n:350,name:'금 상자',e:'🥇'},{n:200,name:'은 상자',e:'🥈'},{n:0,name:'동 상자',e:'🥉'}];
@@ -1472,7 +1596,7 @@ const HAIRS = [
 const GLASSES = ['','','','','','','....G.GGGG.G....'];
 const SKIN = [['#FBD9BE','#E7B795'], ['#F1C7A1','#D6A07A'], ['#E3B087','#C68A62'], ['#C98E66','#A8704C']];
 const HAIR = [['#22201F','#4A4440'], ['#3B2A22','#6B5040'], ['#5A3B26','#8A6040'], ['#2C2C3A','#55556A']];
-const TEAMC = {A:['#4C6EF5','#2B44B0'], B:['#FF7A1A','#C2410C'], N:['#9AA3AD','#6B737C']};
+const TEAMC = {A:['#4C6EF5','#2B44B0'], B:['#FF7A1A','#C2410C'], C:['#40C057','#2B8A3E'], D:['#845EF7','#5F3DC4'], M:['#9AA3AD','#6B737C'], N:['#9AA3AD','#6B737C']};
 const PANTS = ['#2F3A56', '#4A5160', '#6B5B45', '#35577D', '#3A3F47'];
 const SHOES = ['#F8F9FA', '#2B2F36', '#E03131', '#F2B705'];
 const CAPS = ['#F8F9FA', '#212529', '#2F9E44', '#AE3EC9'];
@@ -1589,7 +1713,11 @@ function makeMock(){
   const save = db => { try{ localStorage.setItem(K, JSON.stringify(db)); }catch(e){ MEM = db; } fire(); };
   const fire = () => { const db = load(); subs.forEach(s => s(db)); };
   try{ window.addEventListener('storage', e => { if(e.key === K) fire(); }); }catch(e){}
+  // 실제 Firebase처럼 잘못된 키(. # $ / [ ])와 undefined 값을 막아, 체험 모드에서도 같은 오류가 나게 한다
+  const fbCheck = (v, where) => { if(v === undefined) throw new Error('Firebase: undefined 값 — ' + where);
+    if(v && typeof v === 'object' && !v.__op) for(const [k, x] of Object.entries(v)){ if(/[.#$\/\[\]]/.test(k)) throw new Error('Firebase: 쓸 수 없는 키 "' + k + '" — ' + where); fbCheck(x, where + '/' + k); } };
   const apply = (obj, patch) => {
+    for(const [path, val] of Object.entries(patch)) fbCheck(val, path);
     for(const [path, val] of Object.entries(patch)){
       const ks = path.split('.'); let o = obj;
       for(let i=0;i<ks.length-1;i++){ if(typeof o[ks[i]] !== 'object' || !o[ks[i]]) o[ks[i]] = {}; o = o[ks[i]]; }
@@ -1606,10 +1734,10 @@ function makeMock(){
     mock:true,
     async init(){ return uid; },
     async getRoom(c){ return load().rooms?.[c]?.doc || null; },
-    async createRoom(c, data){ const db = load(); db.rooms = db.rooms || {}; db.rooms[c] = {doc:data, players:{}, votes:{}}; save(db); },
+    async createRoom(c, data){ fbCheck(data, 'room'); const db = load(); db.rooms = db.rooms || {}; db.rooms[c] = {doc:data, players:{}, votes:{}}; save(db); },
     async updateRoom(c, patch){ const db = load(); if(!db.rooms?.[c]) return; apply(db.rooms[c].doc, patch); save(db); },
     async deleteRoom(c){ const db = load(); if(db.rooms) delete db.rooms[c]; save(db); },
-    async setPlayer(c, id, data){ const db = load(); if(!db.rooms?.[c]) throw new Error('no room'); db.rooms[c].players[id] = data; save(db); },
+    async setPlayer(c, id, data){ fbCheck(data, 'player'); const db = load(); if(!db.rooms?.[c]) throw new Error('no room'); db.rooms[c].players[id] = data; save(db); },
     async updatePlayer(c, id, patch){ const db = load(); const p = db.rooms?.[c]?.players?.[id]; if(!p) return; apply(p, patch); save(db); },
     async deletePlayer(c, id){ const db = load(); if(db.rooms?.[c]) delete db.rooms[c].players[id]; save(db); },
     async getPlayers(c){ return load().rooms?.[c]?.players || {}; },
@@ -1662,12 +1790,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app = $('app');
 let UID = null, ROOM = null, IS_HOST = false, R = null, P = {}, V = {}, unwatch = null;
-let VIEW = 'home', peek = false, lastPhase = null, sheet = null;
+let VIEW = 'home', peek = false, lastPhase = null, sheet = null, RO = false;   // RO = 지난 방 결과 읽기 전용(쿠키를 지워 방 주인 표시가 사라졌을 때)
 const ls = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 function toast(t, ms=2400){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
 function pop(t){ const d = document.createElement('div'); d.className = 'pop'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length-1); if(c < 0xAC00 || c > 0xD7A3) return w + b; return w + ((c - 0xAC00) % 28 ? a : b); };
-const sideName = t => t === 'A' ? R.sideA : t === 'B' ? R.sideB : '아직 고르지 않음';
 const now = () => Date.now();
 const players = () => Object.entries(P).map(([id, p]) => ({id, ...p})).filter(p => !p.gone);
 const teamOf = (t) => players().filter(p => p.team === t);
@@ -1675,21 +1802,111 @@ const me = () => P[UID] ? {id:UID, ...P[UID]} : null;
 function showName(p){ if(!p) return ''; if(IS_HOST && (!R.anon || peek || R.reveal)) return p.name; if(!R.anon || R.reveal) return p.name; return (p.anonNo || '?') + '번'; }
 function shortName(p){ const n = showName(p); return n.length > 4 ? n.slice(0,4) : n; }
 
+/* ───────── 입장 방식: 양자택일(two) · 삼자/사자택일(multi) · 가치 수직선(scale) ───────── */
+const MODE = (room) => ((room || R) && (room || R).mode) || 'two';
+const sideKeys = (room) => { room = room || R; return MODE(room) === 'multi' ? (room.sides || []).map(s => s.k) : ['A','B']; };
+const sideObj = (t, room) => ((room || R).sides || []).find(s => s.k === t);
+const SC = (room) => (room || R).scale || {max:10, left:'', right:'', statement:'', claim:''};
+function sideName(t){
+  if(!t) return '아직 고르지 않음';
+  if(MODE() === 'scale') return t === 'A' ? (SC().left || '왼쪽') + ' 쪽' : t === 'B' ? (SC().right || '오른쪽') + ' 쪽' : '가운데';
+  const s = sideObj(t); if(s) return s.label;
+  return t === 'A' ? (R.sideA || 'A') : t === 'B' ? (R.sideB || 'B') : '아직 고르지 않음';
+}
+// 양자택일은 입장 이름으로 주장 문장을 저절로 만든다: '보존해야 한다' → '나는 보존해야 한다고 생각한다.'
+function defaultClaim(label){ const l = String(label || '').trim().replace(/[.。]+$/, ''); if(!l) return ''; return /다$/.test(l) ? `나는 ${l}고 생각한다.` : `나는 ‘${l}’ 입장이다.`; }
+function claimFor(p, room){
+  room = room || R; if(!p) return '';
+  if(MODE(room) === 'scale'){ if(p.score == null) return ''; const sc = SC(room);
+    return String(sc.claim || '나는 ‘{진술}’에 대해 {최대}점 중 {점수}점의 입장이다.').replace(/\{점수\}/g, p.score).replace(/\{최대\}/g, sc.max).replace(/\{진술\}/g, sc.statement || ''); }
+  const s = sideObj(p.team, room); if(s && s.claim) return s.claim;
+  return p.team ? defaultClaim(p.team === 'A' ? room.sideA : p.team === 'B' ? room.sideB : '') : '';
+}
+// 수직선: 점수 ↔ 광장 가로 위치
+const scoreX = (s, room) => 6 + (s / SC(room).max) * 88;
+const xScore = (x, room) => Math.max(0, Math.min(SC(room).max, Math.round((x - 6) / 88 * SC(room).max)));
+const scoreTeam = (s, room) => { const mid = SC(room).max / 2; return s < mid ? 'A' : s > mid ? 'B' : 'M'; };
+// 삼자·사자택일: 광장을 세로 칸으로 나눈다
+function zoneOf(x, room){ const ks = sideKeys(room), w = 100 / ks.length; return ks[Math.min(ks.length - 1, Math.max(0, Math.floor(x / w)))]; }
+function zoneRange(k, room){ const ks = sideKeys(room), i = ks.indexOf(k), w = 100 / ks.length; return [i * w, (i + 1) * w]; }
+function posX(team, room){
+  if(MODE(room) === 'multi' && team){ const [a, b] = zoneRange(team, room); return Math.round(a + 4 + Math.random() * Math.max(1, b - a - 8)); }
+  return team === 'A' ? Math.round(8 + Math.random()*36) : team === 'B' ? Math.round(56 + Math.random()*36) : Math.round(42 + Math.random()*16);
+}
+
+/* ───────── 의견 쓰기 설정 (교사가 방을 만들 때 정함) ───────── */
+const ARG0 = {ev:false, cr:false, nR:1, nE:1, how:'free', reasons:[], evidences:[], qs:[], qAll:true, showQ:false, useLad:true, ladder:2, minQ:10, minR:15, minE:15, minC:15, minRb:15};   // min*: 띄어쓰기 빼고 이 글자 수보다 길게
+const AC = () => ({...ARG0, ...((R && R.arg) || {})});
+const ladOn = a => a.useLad !== false && a.how !== 'pick';   // '왜' 사다리(💡 Tip)는 ①·② 방식(직접 쓰기·질문)에서 교사가 켰을 때만
+const refQ = a => a.how === 'free' && !!a.showQ && arr(a.qs).some(q => q && q.q);   // ① 방식에서 참고용 질문만 보여 주기
+const HOWS = ['free', 'pick', 'ask'];
+const ePickOn = (a = AC()) => a.how !== 'free' && arr(a.evidences).length > 0;   // 증거를 목록에서 고르는가
+function seedShuffle(list, seed){   // 학생마다 다르지만, 같은 학생에게는 늘 같은 순서
+  let h = 2166136261; for(const ch of String(seed)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const out = list.slice(); for(let i = out.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out;
+}
+const qSeed = id => String(ROOM) + ':' + id;
+// 생각을 여는 질문은 모든 입장에 공통 (id를 주면 그 학생만의 무작위 순서). team 인자는 예전 호출과 맞추려고 남겨 둠
+const myQs = (team, id) => { const l = arr(AC().qs).map((q, i) => ({...q, i})).filter(q => q && q.q); return id ? seedShuffle(l, qSeed(id)) : l; };
+const qaList = (arg, team, id) => myQs(team, id).map(q => ({q:q.q, i:q.i, a:String(arr(arg && arg.qa)[q.i] || '').trim()})).filter(x => x.a);
+const arr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort((a,b) => a - b).map(k => v[k]) : []);
+const cleanEnd = s => String(s || '').replace(/\s+/g, ' ').trim().replace(/[.。!?]+$/, '').trim();
+const cleanReason = s => cleanEnd(s).replace(/^(그 이유는|또 다른 이유는|왜냐하면)\s*/, '').replace(/\s*(때문이다|때문입니다|때문)$/, '').trim();
+const cleanQuote = s => cleanEnd(s).replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').replace(/라는 기록.*$/, '').trim();
+const cleanFact = s => cleanEnd(s).replace(/^(또한 이는|이는)\s*/, '').replace(/는 사실을 통해.*$/, '').trim();
+// 논증 조각들 → 문장들 (k: claim·reason·evid·counter·rebut)
+function composeParts(arg, p, room){
+  const out = [], cl = claimFor(p, room); if(cl) out.push({k:'claim', t:cl});
+  const reasons = arr(arg && arg.reasons), evid = arr(arg && arg.evid);
+  reasons.forEach((r, i) => { const b = cleanReason(r && r.body); if(!b) return;
+    out.push({k:'reason', t:`${i ? '또 다른 이유는' : '그 이유는'} ${b} 때문이다.`});
+    arr(evid[i]).forEach((e, j) => { if(!e || !e.body) return;
+      const head = j ? '또한 이는' : '이는', tail = j ? '통해서도' : '통해';
+      out.push(e.type === 'record' ? {k:'evid', t:`${head} “${cleanQuote(e.body)}”라는 기록을 ${tail} 알 수 있다.`} : {k:'evid', t:`${head} ${cleanFact(e.body)}는 사실을 ${tail} 알 수 있다.`}); }); });
+  const c = arg && arg.counter, rb = arg && arg.rebut;
+  if(c && c.a){ const a = cleanEnd(c.a).replace(/^물론\s*/, '').replace(/(라고|고)\s*생각하는 사람도.*$/, '');
+    out.push({k:'counter', t:`물론 ${a}${/다$/.test(a) ? '고' : '라고'} 생각하는 사람도 있을 것이다.` + (c.b ? ` 왜냐하면 ${cleanReason(c.b)} 때문이다.` : '')}); }
+  if(rb && rb.a){ const a = cleanEnd(rb.a).replace(/^하지만\s*/, '');
+    out.push({k:'rebut', t: rb.type === 2 ? `그 말에도 일리가 있다. 하지만 ${josa(a.replace(/(이|가)\s*더 중요하다$/, ''), '이', '가')} 더 중요하다.` + (rb.b ? ` 왜냐하면 ${cleanReason(rb.b)} 때문이다.` : '')
+      : `하지만 그 생각은 ${a.replace(/(는)?\s*점에서.*$/, '')}${/다$/.test(a) ? '는' : ''} 점에서 옳지 않다.` + (rb.b ? ` 왜냐하면 ${cleanReason(rb.b)} 때문이다.` : '')}); }
+  return out;
+}
+const composeText = (arg, p, room) => composeParts(arg, p, room).map(x => x.t).join(' ');
+const srcList = arg => { const o = []; arr(arg && arg.evid).forEach(g => arr(g).forEach(e => { if(e && e.body && e.src) o.push(e.src); })); return o; };
+
 /* ───────── 소리 (교사 화면만) ───────── */
-let AC = null, SOUND = ls.get('tg_sound', true);
-function beep(f=660, d=.12, type='sine', v=.08){ if(!IS_HOST || !SOUND) return; try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d + .02); }catch(e){} }
+let AC_ = null, SOUND = ls.get('tg_sound', true);
+function beep(f=660, d=.12, type='sine', v=.08){ if(!IS_HOST || !SOUND) return; try{ AC_ = AC_ || new (window.AudioContext || window.webkitAudioContext)(); const o = AC_.createOscillator(), g = AC_.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(AC_.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC_.currentTime + d); o.stop(AC_.currentTime + d + .02); }catch(e){} }
+
+/* ───────── 붙여넣기 막기 — 의견은 직접 써야 한다 ───────── */
+function noPaste(root){
+  root.querySelectorAll('textarea, input[type="text"], input:not([type])').forEach(el => {
+    if(el.dataset.np) return; el.dataset.np = 1;
+    const stop = e => { e.preventDefault(); toast('붙여넣기는 할 수 없어요 — 내 생각을 직접 써 주세요'); };
+    el.addEventListener('paste', stop); el.addEventListener('drop', stop);
+    el.addEventListener('beforeinput', e => { if(/^insertFrom(Paste|Drop|PasteAsQuotation)$/.test(e.inputType)) stop(e); });
+  });
+}
 
 /* ───────── 점수 계산 (저장하지 않고 언제나 데이터에서 다시 셈) ───────── */
-function voteList(){ return Object.values(V || {}); }
+function voteList(){ const vr = (R && R.vr) || 0; return Object.values(V || {}).filter(v => (v.vr || 0) === vr); }
 function calc(){
-  const ps = players(), ind = {}, team = {A:0, B:0}, detail = {A:[], B:[]};
+  const ps = players(), ind = {}, team = {}; sideKeys().forEach(k => team[k] = 0);
   ps.forEach(p => ind[p.id] = (p.likes||0)*PT.got + (p.liked||[]).length*PT.give + (p.readAll ? PT.readAll : 0));
-  ps.forEach(p => { if(p.readAll && p.team && (p.readTeam||p.team)) team[p.readTeam||p.team] += PT.readAllTeam; });
-  voteList().forEach(v => { const m = (R.matches||[])[v.mi]; if(!m) return; const target = v.pick === 'a' ? m.a : m.b; const tTeam = v.pick === 'a' ? 'A' : 'B';
+  ps.forEach(p => { const t = p.readTeam || p.team; if(p.readAll && t && team[t] != null) team[t] += PT.readAllTeam; });
+  voteList().forEach(v => { const m = (R.matches||[])[v.mi]; if(!m) return;
+    if(m.multi){ const tgt = (m.ids||{})[v.pick]; if(tgt && ind[tgt] != null) ind[tgt] += (v.team === v.pick ? PT.voteSame : PT.voteOpp); return; }
+    const target = v.pick === 'a' ? m.a : m.b; const tTeam = v.pick === 'a' ? 'A' : 'B';
     if(ind[target] != null) ind[target] += (v.team === tTeam ? PT.voteSame : PT.voteOpp); });
-  Object.entries(R.res || {}).forEach(([mi, r]) => { if(r.winner === 'A' || r.winner === 'B'){ const m = (R.matches||[])[mi]; team[r.winner] += (m && m.final) ? PT.finalWin : PT.win; } });
+  Object.entries(R.res || {}).forEach(([mi, r]) => { if(r && team[r.winner] != null){ const m = (R.matches||[])[mi]; team[r.winner] += (m && m.final) ? PT.finalWin : PT.win; } });
   const crossed = [];
-  if(R.r3start){ ps.forEach(p => { const was = R.r3start[p.id]; if(was && p.team && p.team !== was){ crossed.push(p); ind[p.id] = (ind[p.id]||0) + PT.cross; team[p.team] += PT.crossTeam * (R.key && R.key.team === p.team ? 2 : 1); } }); }
+  if(R.r3start){ ps.forEach(p => { const was = R.r3start[p.id];
+    if(MODE() === 'scale'){ const s0 = (R.r3score || {})[p.id];
+      if(s0 != null && p.score != null && p.score !== s0){ crossed.push(p); ind[p.id] = (ind[p.id]||0) + Math.abs(p.score - s0) * PT.movePt; }
+      if(was && p.team && p.team !== was && team[p.team] != null){ ind[p.id] += PT.cross; team[p.team] += PT.crossTeam; }
+      return; }
+    if(was && p.team && p.team !== was){ crossed.push(p); ind[p.id] = (ind[p.id]||0) + PT.cross; if(team[p.team] != null) team[p.team] += PT.crossTeam; } }); }
   return {ind, team, crossed};
 }
 
@@ -1702,19 +1919,22 @@ async function boot(){
   document.body.dataset.map = mapKey(ls.get('tg_map', 'spring'));
   const q = new URLSearchParams(location.search);
   if(q.get('room')){ VIEW = 'join'; render(); const c = $('jCode'); if(c) c.value = q.get('room'); return; }
+  if(q.has('restore')){ VIEW = 'restore'; render(); if(q.get('restore') && /^\d{6}$/.test(q.get('restore'))) openRO(q.get('restore')); return; }
   render();
 }
 function render(){
   if(VIEW === 'home') return homeView();
   if(VIEW === 'create') return createView();
   if(VIEW === 'join') return joinView();
+  if(VIEW === 'restore') return restoreView();
   if(!R) { app.innerHTML = '<div class="card">방 정보를 불러오는 중…</div>'; return; }
-  if(VIEW === 'host') return hostView();
+  if(VIEW === 'host') return RO ? roView() : hostView();
   if(VIEW === 'stu') return stuView();
 }
 function mockBanner(){ return store.mock ? '<div class="banner">체험 모드 — Firebase 설정 전이라 <b>이 브라우저 안에서만</b> 작동합니다. 같은 브라우저의 다른 탭으로 학생 입장을 시험해 볼 수 있어요.</div>' : ''; }
 
 /* ───────── 홈 ───────── */
+const APP_VER = '2026-12-04 ⑫';   // 화면에 보이는 판 번호 — GitHub에 올린 파일이 최신인지 확인용
 function homeView(){
   const map = document.body.dataset.map;
   app.innerHTML = `${mockBanner()}
@@ -1728,10 +1948,11 @@ function homeView(){
         <button class="btn" id="goJoin">학생 · 입장 코드로 들어가기 →</button>
       </div>
       <div class="steps">
-        <div class="step"><b>1라운드</b><span>우리 팀 논리 읽고 좋아요</span><div class="mini muted">좋아요를 많이 받은 3명이 대표</div></div>
-        <div class="step"><b>2라운드</b><span>대표 대결 · 익명 투표</span><div class="mini muted">1분씩 말로 설득, 결승까지</div></div>
+        <div class="step"><b>1라운드</b><span>우리 팀 논리 읽고 좋아요</span><div class="mini muted">좋아요를 많이 받은 사람이 대표</div></div>
+        <div class="step"><b>2라운드</b><span>대표 대결 · 익명 투표</span><div class="mini muted">1분씩 말로 설득</div></div>
         <div class="step"><b>3라운드</b><span>최종 선택 — 건너가기</span><div class="mini muted">건너간 사람이 승부를 가른다</div></div>
       </div>
+      <div class="mini muted" style="margin-top:10px">판 ${APP_VER}</div>
     </div>
     <div class="card">
       <div class="board" id="demo" data-bg="${map}"></div>
@@ -1742,10 +1963,8 @@ function homeView(){
   $('goCreate').onclick = () => { VIEW = 'create'; render(); };
   $('goJoin').onclick = () => { VIEW = 'join'; render(); };
   app.querySelectorAll('.themes button').forEach(b => b.onclick = () => { document.body.dataset.map = b.dataset.map; ls.set('tg_map', b.dataset.map); homeView(); });
-  // 미리보기 광장
   const demo = $('demo');
-  const fake = {sideA:'보존해야 한다', sideB:'철거해야 한다'};
-  demo.innerHTML = `<div class="mid"></div><div class="lbl A">${fake.sideA}</div><div class="lbl B">${fake.sideB}</div><div class="score A">120</div><div class="score B">105</div>`;
+  demo.innerHTML = `<div class="mid"></div><div class="lbl A">보존해야 한다</div><div class="lbl B">철거해야 한다</div><div class="score A">120</div><div class="score B">105</div>`;
   const demoP = [['A',20,64,'아픈 역사도 역사다'],['A',34,84,'잊으면 되풀이'],['A',12,94,''],['B',72,66,'매일 볼 필요는 없다'],['B',86,90,'다른 곳에 옮기자'],['B',62,94,'']];
   demoP.forEach(([t,x,y,s],i) => { const d = document.createElement('div'); d.className = 'tok ' + t; d.style.left = x+'%'; d.style.top = y+'%';
     d.style.setProperty('--d', (-i*.45) + 's'); d.innerHTML = tokInner({id:'demo'+i, team:t, label:String([7,12,3,21,16,9][i]), name:['민서','도윤','하린','지호','서아','예준'][i], bub:s, me:i===1}); demo.appendChild(d); });
@@ -1757,59 +1976,300 @@ function homeView(){
 }
 
 /* ───────── 방 만들기 ───────── */
-function createView(){
+let CF = null; // 방 만들기 화면의 입력 상태
+const MODES = [['two','양자택일'],['three','삼자택일'],['four','사자택일'],['scale','가치 수직선']];
+const CFGS_KEY = 'tg_cfgs';   // 방마다 그때의 교사 설정을 이 기기에 남겨 둔다
+function saveCfg(code, c){ const list = ls.get(CFGS_KEY, []).filter(x => x.code !== code);
+  list.push({code, at:now(), topic:c.topic, cfg:JSON.parse(JSON.stringify(c))}); ls.set(CFGS_KEY, list.slice(-15)); }
+function roomToCF(r){   // 이 기기에 설정 기록이 없는 옛 방: 방 정보에서 설정을 되살린다
+  const sides = arr(r.sides), form = r.mode === 'scale' ? 'scale' : r.mode === 'multi' ? (sides.length >= 4 ? 'four' : 'three') : 'two';
+  const c = cfDefault();
+  Object.assign(c, {topic:r.topic || '', grade:r.grade || c.grade, cls:r.cls || '', subject:r.subject || '역사', anon:r.anon !== false, form,
+    split:form === 'scale' ? c.split : (r.split || 'order'), sideA:form === 'two' ? (r.sideA || '') : c.sideA, sideB:form === 'two' ? (r.sideB || '') : c.sideB});
+  if(form === 'three' || form === 'four') c.multi = [0,1,2,3].map(i => sides[i] ? {label:sides[i].label || '', claim:sides[i].claim || ''} : {label:'', claim:''});
+  if(form === 'scale' && r.scale) c.scale = {...c.scale, ...r.scale};
+  c.arg = {...ARG0, ...(r.arg || {})}; ['reasons', 'evidences', 'qs'].forEach(k => c.arg[k] = arr(c.arg[k]));
+  return c;
+}
+async function loadCfg(code){
+  const hit = ls.get(CFGS_KEY, []).find(x => x.code === code);
+  let c = hit && hit.cfg;
+  if(!c){ const r = await store.getRoom(code); if(!r) return toast('그 방은 지워졌고, 이 기기에 남은 설정 기록도 없어요'); c = roomToCF(r); }
+  const base = cfDefault(); CF = {...base, ...c, scale:{...base.scale, ...(c.scale || {})}, arg:{...ARG0, ...(c.arg || {})}};
+  ['reasons', 'evidences', 'qs'].forEach(k => CF.arg[k] = arr(CF.arg[k]));
+  if(!Array.isArray(CF.multi) || CF.multi.length !== 4) CF.multi = base.multi;
+  createView(); window.scrollTo(0, 0); toast(`${code} 방의 설정을 불러왔어요 — 확인한 뒤 [방 열기]를 누르세요`);
+}
+function cfDefault(){
   const last = ls.get('tg_last', {});
-  app.innerHTML = `${mockBanner()}<div class="card" style="max-width:760px;margin:10px auto">
-    <h2 style="margin:0 0 4px">오늘의 토론을 열어 볼까요?</h2><p class="muted" style="margin:0">논제와 두 입장을 정하면 우리 반 광장이 준비됩니다. 다른 수업에서도 논제만 바꿔 쓰면 됩니다.</p>
-    <label class="f">오늘의 논제</label><input class="t" id="cTopic" maxlength="80" placeholder="예) 삼전도비, 보존해야 할까? 철거해야 할까?" value="${esc(last.topic||'')}">
-    <div class="row"><div class="grow"><label class="f" style="color:var(--A)">왼쪽 팀 입장</label><input class="t" id="cA" maxlength="24" placeholder="예) 보존해야 한다" value="${esc(last.sideA||'')}"></div>
-      <div class="grow"><label class="f" style="color:var(--B)">오른쪽 팀 입장</label><input class="t" id="cB" maxlength="24" placeholder="예) 철거해야 한다" value="${esc(last.sideB||'')}"></div></div>
-    <div class="row"><div class="grow"><label class="f">학년</label><input class="t" id="cG" maxlength="4" value="${esc(last.grade||'3')}"></div>
-      <div class="grow"><label class="f">반</label><input class="t" id="cC" maxlength="4" value="${esc(last.cls||'')}"></div>
-      <div class="grow"><label class="f">과목</label><input class="t" id="cS" maxlength="10" value="${esc(last.subject||'역사')}"></div></div>
-    <label class="f">편 가르기</label>
-    <select class="t" id="cSplit">
-      <option value="order">들어온 순서로 번갈아 — 늘 반반 (추천)</option>
-      <option value="num">출석 번호로 — 홀수 왼쪽 · 짝수 오른쪽</option>
-      <option value="random">무작위 반반</option>
-      <option value="pick">직접 고르기 — 서고 싶은 쪽 바닥을 눌러서</option>
-    </select>
-    <div class="mini muted" style="margin-top:4px">직접 고르기는 한쪽으로 몰리기 쉬워요. 처음이면 ‘번갈아’를 쓰세요. 몰리면 선생님이 학생 캐릭터를 눌러 옮길 수 있습니다.</div>
-    <label class="f"><input type="checkbox" id="cAnon" ${last.anon !== false ? 'checked' : ''}> 학생끼리 이름 가리기 (번호로 표시)</label>
+  const c = {topic:last.topic || '', grade:last.grade || '3', cls:last.cls || '', subject:last.subject || '역사', split:last.split || 'order', anon:last.anon !== false,
+    form:last.form || 'two', sideA:last.sideA || '', sideB:last.sideB || '',
+    multi:(last.multi && last.multi.length === 4) ? last.multi : [0,1,2,3].map(() => ({label:'', claim:''})),
+    scale:{max:10, left:'', right:'', statement:'', claim:'나는 ‘{진술}’에 대해 {최대}점 중 {점수}점의 입장이다.', ...(last.scale || {})},
+    arg:{...ARG0, ...(last.arg || {})}};
+  c.arg.reasons = arr(c.arg.reasons); c.arg.evidences = arr(c.arg.evidences); c.arg.qs = arr(c.arg.qs);
+  return c;
+}
+function createView(){
+  CF = CF || cfDefault();
+  app.innerHTML = `${mockBanner()}<div class="card" style="max-width:820px;margin:10px auto">
+    <h2 style="margin:0 0 4px">오늘의 토론을 열어 볼까요?</h2><p class="muted" style="margin:0">논제와 입장, 의견 쓰기 방식을 정하면 우리 반 광장이 준비됩니다. <span class="mini">(판 ${APP_VER})</span></p>
+    <div id="prevCfg"></div>
+    <label class="f">오늘의 논제</label><input class="t" id="cTopic" maxlength="80" placeholder="예) 삼전도비, 보존해야 할까? 철거해야 할까?" value="${esc(CF.topic)}">
+    <label class="f">입장 방식</label><div class="seg" id="cForm">${MODES.map(([k,n]) => `<button data-k="${k}" class="${CF.form===k?'on':''}">${n}</button>`).join('')}</div>
+    <div id="formBox"></div>
+    <div class="row"><div class="grow"><label class="f">학년</label><input class="t" id="cG" maxlength="4" value="${esc(CF.grade)}"></div>
+      <div class="grow"><label class="f">반</label><input class="t" id="cC" maxlength="4" value="${esc(CF.cls)}"></div>
+      <div class="grow"><label class="f">과목</label><input class="t" id="cS" maxlength="10" value="${esc(CF.subject)}"></div></div>
+    <div id="splitBox"></div>
+    <label class="f"><input type="checkbox" id="cAnon" ${CF.anon ? 'checked' : ''}> 학생끼리 이름 가리기 (번호로 표시)</label>
     <div class="mini muted">학생 화면에는 무작위 번호로 보입니다. 선생님 화면은 [이름 보기]로 잠깐 확인할 수 있고, 끝나면 [이름 공개]로 함께 엽니다.</div>
+    <h3 style="margin:20px 0 4px">의견 쓰기 설정</h3>
+    <div class="setbox" id="argBox"></div>
     <div class="row" style="margin-top:18px"><button class="btn" id="back">← 처음으로</button><div class="grow"></div><button class="btn pri" id="open">방 열기</button></div>
     <div class="mini muted" style="margin-top:10px" id="myRooms"></div>
+    <div class="mini" style="margin-top:6px"><a href="?restore=1">쿠키·사이트 데이터를 지웠거나 다른 기기라서 지난 방이 안 열리나요? → 지난 방 결과 꺼내기(읽기 전용)</a></div>
   </div>`;
-  $('cSplit').value = last.split || 'order';
-  $('back').onclick = () => { VIEW = 'home'; render(); };
-  $('open').onclick = openRoom;
-  const mine = ls.get('tg_myrooms', []).slice(-3).reverse();
-  if(mine.length) { $('myRooms').innerHTML = '최근 연 방 다시 들어가기: ' + mine.map(c => `<button class="btn sm" data-c="${c}">${c}</button>`).join(' ');
-    $('myRooms').querySelectorAll('button').forEach(b => b.onclick = () => reopen(b.dataset.c)); }
+  app.querySelectorAll('#cForm button').forEach(b => b.onclick = () => { readCF(); CF.form = b.dataset.k; createView(); });
+  drawFormBox(); drawSplitBox(); drawArgBox();
+  $('back').onclick = () => { readCF(); VIEW = 'home'; render(); };
+  $('open').onclick = () => { readCF(); openRoom(); }; updOpen();
+  const saved = ls.get(CFGS_KEY, []), codes = [...new Set(saved.map(x => x.code).concat(ls.get('tg_myrooms', [])).reverse())].slice(0, 8);
+  const info = c => saved.find(x => x.code === c) || {};
+  const md = t => { if(!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+  if(codes.length){
+    $('prevCfg').innerHTML = `<div class="prevcfg"><b>이전 방 설정 불러오기</b> <span class="mini muted">— 방 코드를 누르면 그때의 설정(논제·입장·의견 쓰기 설정·목록·질문)이 아래에 채워져요</span>
+      <div class="pclist">${codes.map(c => { const it = info(c); return `<button class="btn sm pc" data-cfg="${c}"><b>${c}</b>${it.topic ? ` <span class="mini">${esc(String(it.topic).slice(0, 18))}${String(it.topic).length > 18 ? '…' : ''}</span>` : ''}${it.at ? ` <span class="mini muted">${md(it.at)}</span>` : ''}</button>`; }).join('')}</div></div>`;
+    $('prevCfg').querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => { readCF(); loadCfg(b.dataset.cfg); });
+    const mine = ls.get('tg_myrooms', []).slice(-3).reverse();
+    if(mine.length){ $('myRooms').innerHTML = '수업 중인 방에 다시 들어가기: ' + mine.map(c => `<button class="btn sm" data-c="${c}">${c}</button>`).join(' ');
+      $('myRooms').querySelectorAll('[data-c]').forEach(b => b.onclick = () => reopen(b.dataset.c)); }
+  }
+}
+const N_OF = {three:3, four:4};
+function drawFormBox(){
+  const box = $('formBox'), f = CF.form;
+  if(f === 'two'){
+    box.innerHTML = `<div class="row"><div class="grow"><label class="f" style="color:var(--A)">왼쪽 팀 입장</label><input class="t" id="cA" maxlength="24" placeholder="예) 보존해야 한다" value="${esc(CF.sideA)}"></div>
+      <div class="grow"><label class="f" style="color:var(--B)">오른쪽 팀 입장</label><input class="t" id="cB" maxlength="24" placeholder="예) 철거해야 한다" value="${esc(CF.sideB)}"></div></div>
+      <div class="mini muted" id="claimPrev" style="margin-top:4px"></div>`;
+    const prev = () => { const a = $('cA').value.trim(), b = $('cB').value.trim(); $('claimPrev').innerHTML = (a || b) ? `학생 글의 첫 문장(주장)은 저절로 만들어집니다: <b>${esc(defaultClaim(a) || '…')}</b> / <b>${esc(defaultClaim(b) || '…')}</b>` : '입장을 ‘~해야 한다’처럼 쓰면 학생 글의 첫 문장이 ‘나는 ~해야 한다고 생각한다.’로 저절로 만들어집니다.'; };
+    $('cA').oninput = prev; $('cB').oninput = prev; prev();
+  } else if(N_OF[f]){
+    const n = N_OF[f], cols = ['A','B','C','D'];
+    box.innerHTML = `<div class="mini muted" style="margin:6px 0">입장마다 <b>입장 이름</b>(광장에 보이는 짧은 말)과 <b>주장 문장</b>(학생 글의 첫 문장)을 정해 주세요.</div>` +
+      [...Array(n)].map((_, i) => `<div class="lrow2"><span class="dot" style="background:var(--${cols[i]})">${'가나다라'[i]}</span>
+        <input class="t mlab" data-i="${i}" maxlength="24" placeholder="입장 이름 예) ${['완전히 철거','다른 곳으로 옮겨 보존','그 자리에 보존','안내판을 고쳐 보존'][i]}" value="${esc(CF.multi[i].label)}">
+        <input class="t mcl" data-i="${i}" maxlength="80" placeholder="주장 문장 예) 나는 삼전도비를 ${['완전히 철거해야','다른 곳으로 옮겨 보존해야','그 자리에 보존해야','안내판을 고쳐 보존해야'][i]} 한다고 생각한다." value="${esc(CF.multi[i].claim)}"></div>`).join('');
+    box.querySelectorAll('.mlab').forEach(el => el.onblur = () => { const cl = box.querySelector(`.mcl[data-i="${el.dataset.i}"]`); if(!cl.value.trim() && el.value.trim()) cl.value = defaultClaim(el.value); });
+  } else {
+    const sc = CF.scale;
+    box.innerHTML = `<label class="f">수직선 위의 진술 (학생이 얼마나 동의하는지 점수로 고름)</label><input class="t" id="sSt" maxlength="60" placeholder="예) 삼전도비는 보존해야 한다" value="${esc(sc.statement)}">
+      <div class="row"><div class="grow"><label class="f" style="color:var(--A)">왼쪽 끝(0점) 문구</label><input class="t" id="sL" maxlength="20" placeholder="예) 전혀 그렇지 않다" value="${esc(sc.left)}"></div>
+        <div style="width:120px"><label class="f">최고 점수</label><select class="t" id="sMax">${[4,5,6,10].map(v => `<option value="${v}" ${+sc.max===v?'selected':''}>${v}점</option>`).join('')}</select></div>
+        <div class="grow"><label class="f" style="color:var(--B)">오른쪽 끝(최고점) 문구</label><input class="t" id="sR" maxlength="20" placeholder="예) 매우 그렇다" value="${esc(sc.right)}"></div></div>
+      <label class="f">주장 문장 틀 — <span class="muted">{점수} 자리에 학생이 고른 점수가 들어갑니다 ({진술}, {최대}도 쓸 수 있어요)</span></label>
+      <input class="t" id="sCl" maxlength="100" value="${esc(sc.claim)}">
+      <div class="mini muted" style="margin-top:4px">가치 수직선 방은 학생이 수직선을 눌러 직접 자기 점수 자리에 섭니다. 가운데보다 왼쪽·오른쪽이 2라운드의 두 편이 되고, 3라운드에는 점수를 옮긴 거리만큼 점수를 받습니다.</div>`;
+  }
+}
+function drawSplitBox(){
+  const box = $('splitBox');
+  if(CF.form === 'scale'){ box.innerHTML = ''; return; }
+  const n = CF.form === 'two' ? 2 : N_OF[CF.form];
+  box.innerHTML = `<label class="f">편 가르기</label>
+    <select class="t" id="cSplit">
+      <option value="order">들어온 순서로 번갈아 — 늘 고르게 (추천)</option>
+      <option value="num">출석 번호로 — ${n === 2 ? '홀수 왼쪽 · 짝수 오른쪽' : `번호 순서대로 ${n}편에 돌아가며`}</option>
+      <option value="random">무작위로 고르게</option>
+      <option value="pick">직접 고르기 — 학생이 입장을 선택</option>
+    </select>
+    <div class="mini muted" style="margin-top:4px">‘직접 고르기’여야 학생이 의견을 쓰다가 [이전]으로 돌아가 입장을 다시 고를 수 있어요. 한쪽으로 몰리면 선생님이 캐릭터를 눌러 옮길 수 있습니다.</div>`;
+  $('cSplit').value = CF.split;
+}
+function drawArgBox(){
+  const a = CF.arg, box = $('argBox');
+  box.innerHTML = `<b>의견에 넣을 요소</b>
+    <div class="row" style="gap:14px;margin:6px 0 2px">
+      <label><input type="checkbox" checked disabled> 주장 선택</label>
+      <label><input type="checkbox" checked disabled> 근거(이유)</label>
+      <label><input type="checkbox" id="aEv" ${a.ev?'checked':''}> 증거(사례) + 출처</label>
+      <label><input type="checkbox" id="aCr" ${a.cr?'checked':''}> 예상 반론 + 반박</label></div>
+    <div class="row" style="margin-top:6px">
+      <label class="mini">근거 개수 <select id="aNR">${[1,2,3].map(v => `<option ${a.nR==v?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="mini" ${a.ev?'':'style="opacity:.45"'}>근거 하나당 증거 개수 <select id="aNE" ${a.ev?'':'disabled'}>${[1,2].map(v => `<option ${a.nE==v?'selected':''}>${v}</option>`).join('')}</select></label>
+</div>
+    <div class="lenset"><b class="mini">글자 수 기준</b> <span class="mini muted">— 띄어쓰기 빼고 <b>이 숫자보다 길게</b> 써야 다음 단계로 넘어가요 (0이면 제한 없음)</span>
+      <div class="row" style="gap:10px;margin-top:4px;flex-wrap:wrap">
+        <label class="mini" ${a.how === 'ask' ? '' : 'style="opacity:.45"'}>생각을 여는 질문의 답 <input type="number" class="t num" id="lQ" min="0" max="200" value="${a.minQ}">자</label>
+        <label class="mini">근거(이유) <input type="number" class="t num" id="lR" min="0" max="200" value="${a.minR}">자</label>
+        <label class="mini" ${a.ev ? '' : 'style="opacity:.45"'}>증거(사례) <input type="number" class="t num" id="lE" min="0" max="200" value="${a.minE}">자</label>
+        <label class="mini" ${a.cr ? '' : 'style="opacity:.45"'}>예상 반론 <input type="number" class="t num" id="lC" min="0" max="200" value="${a.minC}">자</label>
+        <label class="mini" ${a.cr ? '' : 'style="opacity:.45"'}>반박 <input type="number" class="t num" id="lRb" min="0" max="200" value="${a.minRb}">자</label></div>
+      <div class="mini muted">예상 반론·반박은 두 칸(내용 + 왜냐하면)을 합쳐서 셉니다. 선생님 목록에서 고른 근거·증거에는 적용하지 않아요.</div></div>
+    <div class="mini muted">문장 틀: 주장 → 그 이유는 ~ 때문이다. → 이는 ~는 사실(“~”라는 기록)을 통해 알 수 있다. → 물론 ~고 생각하는 사람도 있을 것이다. → 반박(① 정면 / ② 인정 후, 학생이 선택)</div>
+    <b style="display:block;margin-top:12px">쓰기 방식</b>
+    <label class="mini" style="display:block;margin-top:4px"><input type="radio" name="aHow" value="free" ${a.how==='free'?'checked':''}> ① 학생이 모든 요소를 직접 쓰기</label>
+    ${a.how === 'free' ? `<label class="mini" style="display:block;margin:8px 0 0 22px"><input type="checkbox" id="aShowQ" ${a.showQ ? 'checked' : ''}> 생각을 여는 질문을 <b>참고용</b>으로 보여 주기 <span class="muted">(근거를 쓸 때 질문만 보여 줘요 — 질문에 답하거나 답을 모아 근거로 묶는 단계는 없어요)</span></label>` : ''}
+    <label class="mini" style="display:block"><input type="radio" name="aHow" value="ask" ${a.how==='ask'?'checked':''}> ② 선생님이 준 <b>생각을 여는 질문</b>에 답하고, 그 답을 모아 학생이 근거를 직접 쓰기 <span class="muted">(생각 모으기 → 근거 묶기)</span></label>
+    <label class="mini" style="display:block"><input type="radio" name="aHow" value="pick" ${a.how==='pick'?'checked':''}> ③ 선생님이 준 <b>근거 문장</b>에서 고르기 <span class="muted">(학생은 ‘기타’를 눌러 직접 쓸 수도 있어요)</span></label>
+    <div id="pickBox"></div>
+    <b style="display:block;margin-top:14px">‘왜’ 사다리</b>
+    <div class="row" style="gap:14px;margin-top:4px;align-items:center">
+      <label class="mini" ${a.how === 'pick' && !a.useLad ? 'style="opacity:.45"' : ''}><input type="checkbox" id="aLdOn" ${a.useLad ? 'checked' : ''}> 근거 쓰기에 ‘왜’ 사다리(💡 Tip) 넣기</label>
+      <label class="mini" ${a.useLad ? '' : 'style="opacity:.45"'}>단계 수 <select id="aLd" ${a.useLad ? '' : 'disabled'}>${[2,3,4,5].map(v => `<option ${a.ladder==v?'selected':''}>${v}</option>`).join('')}</select></label></div>
+    <div class="mini muted">①·② 방식에서만 넣을 수 있어요. 넣으면 학생이 근거를 쓸 때 [💡 Tip] → [그래도 잘 모르겠어요]로 정한 단계만큼 “왜?”에 답해요.</div>
+    ${a.how === 'pick' && a.useLad ? '<div class="warnbox">③ <b>근거 문장 고르기</b> 방식에는 ‘왜’ 사다리를 넣을 수 없어요. 위 체크를 풀어야 <b>[방 열기]</b>를 누를 수 있어요.</div>' : ''}
+    <div class="mini muted" style="margin-top:10px">학생 의견 칸은 언제나 <b>붙여넣기가 막혀</b> 있습니다. 제출하면 학생이 스스로 근거·증거·반론을 점검하는 체크리스트가 뜹니다.</div>`;
+  const re = () => { readCF(); drawArgBox(); };
+  $('aEv').onchange = re; $('aCr').onchange = re; $('aLdOn').onchange = re; if($('aShowQ')) $('aShowQ').onchange = re;
+  box.querySelectorAll('input[name="aHow"]').forEach(r => r.onchange = re);
+  if(a.how !== 'free' || a.showQ) drawPickBox();
+  updOpen();
+}
+function updOpen(){ const b = $('open'); if(!b || !CF) return; const bad = CF.arg.how === 'pick' && CF.arg.useLad;
+  b.disabled = bad; b.title = bad ? '③ 근거 문장 고르기 방식에는 ‘왜’ 사다리를 넣을 수 없어요' : ''; }
+function sideOpts(){ // 목록 항목에 붙일 입장 선택지
+  if(CF.form === 'two') return [['','공통'],['A', CF.sideA || '왼쪽'],['B', CF.sideB || '오른쪽']];
+  if(CF.form === 'scale') return [['','공통'],['A', (CF.scale.left || '왼쪽') + ' 쪽'],['B', (CF.scale.right || '오른쪽') + ' 쪽']];
+  return [['','공통']].concat(CF.multi.slice(0, N_OF[CF.form]).map((m, i) => ['ABCD'[i], m.label || '가나다라'[i] + ' 입장']));
+}
+function drawPickBox(){
+  const a = CF.arg, box = $('pickBox'), so = sideOpts();
+  const sel = (v, cls) => `<select class="t ${cls}">${so.map(([k,n]) => `<option value="${k}" ${v===k?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  const qEdit = `<div id="qList">${a.qs.map(q => `<div class="lrow q"><input class="t qTx" maxlength="100" placeholder="질문을 써 주세요" value="${esc(q.q)}"><button class="btn sm del">✕</button></div>`).join('')}</div>
+    <button class="btn sm" id="qAdd">+ 질문 추가</button>`;
+  if(a.how === 'free'){ box.innerHTML = `<div class="mini" style="margin:10px 0 4px"><b>생각을 여는 질문 (참고용)</b> — 학생이 근거를 쓰는 화면 위에 목록으로 보여요(학생마다 순서 무작위). 답하는 칸은 없어요.</div>
+    <div class="mini muted" style="margin-bottom:4px">내용 대신 <b>관점</b>을 주는 질문이 좋아요. 예) 많은 사람이 오가는 곳에 서 있는 비석은 사람들에게 병자호란을 어떤 사건으로 기억하게 만들까?</div>${qEdit}`;
+    box.querySelectorAll('.del').forEach(b => b.onclick = () => { b.parentElement.remove(); readCF(); });
+    $('qAdd').onclick = () => { readCF(); CF.arg.qs.push({q:''}); drawPickBox(); };
+    return; }
+  const top = a.how === 'ask'
+    ? `<div class="mini" style="margin:10px 0 4px"><b>생각을 여는 질문</b> — 모든 입장의 학생에게 똑같이 나가고, 학생마다 <b>순서가 무작위</b>로 하나씩 나와요.</div>
+    <div class="mini muted" style="margin-bottom:4px">어느 입장이든 답할 수 있게, 내용 대신 <b>관점</b>을 주세요. 앞 질문에 기대지 않고 혼자서도 뜻이 통하게 써 주세요. 예) 많은 사람이 오가는 곳에 서 있는 비석은 사람들에게 병자호란을 어떤 사건으로 기억하게 만들까?</div>
+    <div id="qList">${a.qs.map(q => `<div class="lrow q"><input class="t qTx" maxlength="100" placeholder="질문을 써 주세요" value="${esc(q.q)}"><button class="btn sm del">✕</button></div>`).join('')}</div>
+    <button class="btn sm" id="qAdd">+ 질문 추가</button>
+    <div class="mini" style="margin:10px 0 2px"><b>답해야 하는 질문 수</b></div>
+    <label class="mini" style="display:block"><input type="radio" name="qAll" value="1" ${a.qAll !== false ? 'checked' : ''}> 질문에 <b>모두</b> 답해야 다음으로</label>
+    <label class="mini" style="display:block"><input type="radio" name="qAll" value="0" ${a.qAll === false ? 'checked' : ''}> <b>1개 이상</b> 답하면 다음으로 <span class="muted">(덜 답하고 넘어가면 “여러 질문에 답할수록 근거가 풍부해져요” 안내가 떠요)</span></label>`
+    : `<div class="mini" style="margin:10px 0 4px"><b>근거(이유) 목록</b> — ‘~기’로 끝나게 써 주세요 (예: 치욕의 역사도 잊으면 같은 일을 다시 겪을 수 있기)</div>
+    <div id="rList">${a.reasons.map(r => `<div class="lrow"><input class="t rTx" maxlength="100" value="${esc(r.text)}">${sel(r.side||'', 'rSd')}<button class="btn sm del">✕</button></div>`).join('')}</div>
+    <button class="btn sm" id="rAdd">+ 근거 추가</button>`;
+  box.innerHTML = `${top}
+    ${a.ev ? `<div class="mini" style="margin:12px 0 4px"><b>증거(사례) 목록</b> — 사실은 ‘~다’로 끝나게, 기록은 따옴표 없이 사료 문장만${a.how === 'ask' ? ' <span class="muted">(비워 두면 학생이 증거를 직접 써요)</span>' : ''}</div>
+    <div id="eList">${a.evidences.map(e => `<div class="lrow ev"><select class="t eTy"><option value="fact" ${e.type!=='record'?'selected':''}>역사적 사실</option><option value="record" ${e.type==='record'?'selected':''}>사료 기록</option></select><input class="t eTx" maxlength="140" value="${esc(e.text)}"><input class="t eSr" maxlength="40" placeholder="출처" value="${esc(e.src)}">${sel(e.side||'', 'eSd')}<button class="btn sm del">✕</button></div>`).join('')}</div>
+    <button class="btn sm" id="eAdd">+ 증거 추가</button>` : ''}`;
+  box.querySelectorAll('.del').forEach(b => b.onclick = () => { b.parentElement.remove(); readCF(); });
+  if($('rAdd')) $('rAdd').onclick = () => { readCF(); CF.arg.reasons.push({text:'', side:''}); drawPickBox(); };
+  if($('qAdd')) $('qAdd').onclick = () => { readCF(); CF.arg.qs.push({q:''}); drawPickBox(); };
+  if($('eAdd')) $('eAdd').onclick = () => { readCF(); CF.arg.evidences.push({type:'fact', text:'', src:'', side:''}); drawPickBox(); };
+}
+function readCF(){
+  const v = id => $(id) ? $(id).value : null;
+  if(!$('cTopic')) return;
+  CF.topic = v('cTopic').trim(); CF.grade = v('cG').trim(); CF.cls = v('cC').trim(); CF.subject = v('cS').trim(); CF.anon = $('cAnon').checked;
+  if($('cSplit')) CF.split = v('cSplit');
+  if($('cA')){ CF.sideA = v('cA').trim(); CF.sideB = v('cB').trim(); }
+  document.querySelectorAll('.mlab').forEach(el => CF.multi[+el.dataset.i].label = el.value.trim());
+  document.querySelectorAll('.mcl').forEach(el => CF.multi[+el.dataset.i].claim = el.value.trim());
+  if($('sSt')) CF.scale = {statement:v('sSt').trim(), left:v('sL').trim(), right:v('sR').trim(), max:+v('sMax'), claim:v('sCl').trim()};
+  if($('aEv')){ const a = CF.arg; a.ev = $('aEv').checked; a.cr = $('aCr').checked; a.nR = +v('aNR'); a.nE = +v('aNE'); a.ladder = +v('aLd') || a.ladder || 2;
+    if($('aLdOn')) a.useLad = $('aLdOn').checked; if($('aShowQ')) a.showQ = $('aShowQ').checked;
+    const h = document.querySelector('input[name="aHow"]:checked'); a.how = h && HOWS.includes(h.value) ? h.value : 'free';
+    if(!Array.isArray(a.qs)) a.qs = []; if(a.qAll == null) a.qAll = true;
+    const numv = (id, d) => { const x = $(id) ? parseInt($(id).value, 10) : NaN; return isNaN(x) ? d : Math.max(0, Math.min(200, x)); };
+    a.minQ = numv('lQ', a.minQ ?? 10); a.minR = numv('lR', a.minR ?? 15); a.minE = numv('lE', a.minE ?? 15); a.minC = numv('lC', a.minC ?? 15); a.minRb = numv('lRb', a.minRb ?? 15);
+    const qa = document.querySelector('input[name="qAll"]:checked'); if(qa) a.qAll = qa.value === '1';
+    if($('qList')) a.qs = [...document.querySelectorAll('#qList .lrow')].map(r => ({q:r.querySelector('.qTx').value.trim()}));
+    if($('rList')) a.reasons = [...document.querySelectorAll('#rList .lrow')].map(r => ({text:r.querySelector('.rTx').value.trim(), side:r.querySelector('.rSd').value}));
+    if($('eList')) a.evidences = [...document.querySelectorAll('#eList .lrow')].map(r => ({type:r.querySelector('.eTy').value, text:r.querySelector('.eTx').value.trim(), src:r.querySelector('.eSr').value.trim(), side:r.querySelector('.eSd').value})); }
 }
 async function openRoom(){
-  const topic = $('cTopic').value.trim(), a = $('cA').value.trim(), b = $('cB').value.trim();
-  if(!topic) return toast('논제를 써 주세요'); if(!a || !b) return toast('양쪽 입장을 써 주세요');
-  const cfg = {topic, sideA:a, sideB:b, grade:$('cG').value.trim(), cls:$('cC').value.trim(), subject:$('cS').value.trim() || '역사', split:$('cSplit').value, anon:$('cAnon').checked};
-  ls.set('tg_last', cfg);
+  const c = CF;
+  if(!c.topic) return toast('논제를 써 주세요');
+  let mode = 'two', sides = [], scale = null, sideA = '', sideB = '';
+  if(c.form === 'two'){
+    if(!c.sideA || !c.sideB) return toast('양쪽 입장을 써 주세요');
+    sideA = c.sideA; sideB = c.sideB; sides = [{k:'A', label:sideA, claim:defaultClaim(sideA)}, {k:'B', label:sideB, claim:defaultClaim(sideB)}];
+  } else if(N_OF[c.form]){
+    mode = 'multi'; const n = N_OF[c.form];
+    for(let i = 0; i < n; i++){ const m = c.multi[i]; if(!m.label) return toast(`${'가나다라'[i]} 입장 이름을 써 주세요`); if(!m.claim) return toast(`${'가나다라'[i]} 입장의 주장 문장을 써 주세요`);
+      sides.push({k:'ABCD'[i], label:m.label, claim:m.claim}); }
+    sideA = sides[0].label; sideB = sides[1].label;
+  } else {
+    mode = 'scale'; scale = {...c.scale};
+    if(!scale.statement) return toast('수직선의 진술을 써 주세요'); if(!scale.left || !scale.right) return toast('수직선 양 끝 문구를 써 주세요');
+    if(!/\{점수\}/.test(scale.claim)) return toast('주장 문장 틀에 {점수}를 넣어 주세요');
+    sideA = scale.left + ' 쪽'; sideB = scale.right + ' 쪽';
+  }
+  const a = c.arg;
+  const how = HOWS.includes(a.how) ? a.how : 'free';
+  if(how === 'pick' && a.useLad) return toast('③ 근거 문장 고르기 방식에는 ‘왜’ 사다리를 넣을 수 없어요 — 체크를 풀어 주세요');
+  const showQ = how === 'free' && !!a.showQ;
+  const arg = {ev:!!a.ev, cr:!!a.cr, nR:+a.nR || 1, nE:+a.nE || 1, ladder:+a.ladder || 2, useLad: how !== 'pick' && !!a.useLad, showQ, how,
+    reasons: how === 'pick' ? arr(a.reasons).filter(r => r.text) : [], evidences: how !== 'free' && a.ev ? arr(a.evidences).filter(e => e.text) : [],
+    qs: how === 'ask' || showQ ? arr(a.qs).filter(q => q.q).map(q => ({q:q.q})) : [], qAll: a.qAll !== false,
+    minQ:a.minQ ?? 10, minR:a.minR ?? 15, minE:a.minE ?? 15, minC:a.minC ?? 15, minRb:a.minRb ?? 15};
+  if(how === 'pick' && !arg.reasons.length) return toast('고르기 방식이면 근거 목록을 하나 이상 써 주세요');
+  if(how === 'ask' && !arg.qs.length) return toast('질문 방식이면 생각을 여는 질문을 하나 이상 써 주세요');
+  if(showQ && !arg.qs.length) return toast('참고용 질문을 보여 주려면 생각을 여는 질문을 하나 이상 써 주세요');
+  if(arg.how === 'pick' && arg.ev && !arg.evidences.length) return toast('고르기 방식이면 증거 목록도 하나 이상 써 주세요');
+  if(arg.evidences.some(e => !e.src)) return toast('증거 목록의 출처를 모두 써 주세요');
+  const split = mode === 'scale' ? 'pick' : c.split;
+  ls.set('tg_last', {...c});
   let code; for(let i=0;i<5;i++){ code = String(100000 + Math.floor(Math.random()*900000)); if(!(await store.getRoom(code))) break; }
-  await store.createRoom(code, {...cfg, hostUid:UID, map:document.body.dataset.map, phase:'write', stage:'ready', rEnd:0, createdAt:now(),
-    key:{x:10 + Math.round(Math.random()*80), y:45 + Math.round(Math.random()*45), team:null}, matches:[], mi:-1, res:{}, reveal:false, moves:{}, r3start:null, ord:0});
-  ls.set('tg_myrooms', ls.get('tg_myrooms', []).filter(c => c !== code).concat([code]).slice(-10));
+  await store.createRoom(code, {topic:c.topic, mode, sides, scale, sideA, sideB, arg, grade:c.grade, cls:c.cls, subject:c.subject || '역사', split, anon:c.anon,
+    hostUid:UID, map:document.body.dataset.map, phase:'write', stage:'ready', rEnd:0, createdAt:now(),
+    matches:[], mi:-1, res:{}, reveal:false, moves:{}, r3start:null, ord:0});
+  ls.set('tg_myrooms', ls.get('tg_myrooms', []).filter(x => x !== code).concat([code]).slice(-10));
+  saveCfg(code, c);
+  CF = null;
   enter(code, true);
 }
-async function reopen(code){ const r = await store.getRoom(code); if(!r) return toast('그 방은 이미 지워졌어요'); if(r.hostUid !== UID) return toast('이 기기에서 연 방이 아니에요'); enter(code, true); }
+async function reopen(code){ const r = await store.getRoom(code); if(!r) return toast('그 방은 이미 지워졌어요'); if(r.hostUid !== UID){ if(confirm('이 기기(브라우저)에서 연 방이 아니에요.\n학생 글·투표·점검 기록을 읽기 전용으로 보고 엑셀로 받을까요?')) openRO(code); return; } enter(code, true); }
+/* ───────── 지난 방 결과 꺼내기 (읽기 전용) ─────────
+   쿠키·사이트 데이터를 지우거나 다른 기기를 쓰면 방 주인 표시(익명 ID)가 바뀌어 지난 방을 선생님 화면으로 열 수 없다.
+   서버의 기록은 그대로이므로, 방 코드로 읽어 와 결과 표·엑셀만 보여 준다(단계 진행·수정 불가). 주소 끝 ?restore=1 로 연다. */
+async function openRO(code){
+  code = String(code || '').trim(); if(!/^\d{6}$/.test(code)) return toast('방 코드 6자리를 넣어 주세요');
+  const r = await store.getRoom(code); if(!r) return toast('그 방을 찾지 못했어요 (지워졌거나 코드가 달라요)');
+  RO = true; enter(code, true); peek = true;   // enter()가 peek를 끄므로 그 뒤에 켠다(실명 보기)
+}
+function restoreView(){
+  app.innerHTML = `${mockBanner()}<div class="card" style="max-width:560px;margin:30px auto">
+    <h2>지난 방 결과 꺼내기 <span class="tag">읽기 전용</span></h2>
+    <p class="muted" style="line-height:1.7">쿠키·사이트 데이터를 지웠거나 다른 기기를 써서 <b>지난 방을 선생님 화면으로 열 수 없을 때</b> 쓰는 화면입니다.<br>
+    방 코드(6자리)를 넣으면 그 방의 <b>학생 글·투표·점검 기록</b>을 불러와 결과 표를 보여 주고 <b>엑셀로 받을 수 있어요.</b> 단계 진행이나 수정은 할 수 없어요.</p>
+    <div class="row" style="margin-top:10px"><input id="roCode" inputmode="numeric" maxlength="6" placeholder="방 코드 6자리" style="font-size:20px;width:180px">
+    <button class="btn pri" id="roGo">결과 불러오기</button></div>
+    <p class="mini muted" style="margin-top:12px">방 코드를 모르면: Firebase 콘솔 → Realtime Database → 데이터 → <b>tg</b> 아래 숫자 6자리 목록에서 찾을 수 있어요.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="roHome">← 처음 화면</button></div></div>`;
+  $('roGo').onclick = () => openRO($('roCode').value);
+  $('roCode').onkeydown = e => { if(e.key === 'Enter') openRO($('roCode').value); };
+  $('roHome').onclick = () => { RO = false; VIEW = 'home'; history.replaceState(null, '', location.pathname); render(); };
+}
+function roView(){
+  peek = true;   // 읽기 전용 결과는 선생님만 쓰므로 실명으로 보여 준다
+  const ps = players(), done = ps.filter(p => p.text).length, ph = (PHASES.find(x => x[0] === R.phase) || [, R.phase])[1];
+  const d = R.createdAt ? new Date(R.createdAt) : null;
+  app.innerHTML = `${mockBanner()}<div class="banner"><b>읽기 전용</b> — 방 ${ROOM}의 기록을 서버에서 불러왔어요. 단계 진행·수정은 할 수 없고, 결과 표와 엑셀만 받을 수 있어요.</div>
+  <div class="row"><div class="grow"><span class="tag">${esc(R.grade)}학년 ${esc(R.cls)}반 · ${esc(R.subject)}</span><h2 class="topic">${esc(R.topic)}</h2>
+    <div class="muted">방 코드 ${ROOM}${d ? ' · 만든 날 ' + (d.getFullYear()) + '-' + (d.getMonth() + 1) + '-' + d.getDate() : ''} · 마지막 단계: ${esc(ph || '')} · 학생 ${ps.length}명 (의견 제출 ${done}명)</div></div>
+    <button class="btn" id="roBack">← 다른 방 코드</button></div>
+  ${resultHTML(true)}`;
+  bindResult(true);
+  $('roBack').onclick = () => { if(unwatch){ unwatch(); unwatch = null; } RO = false; peek = false; ROOM = null; R = null; VIEW = 'restore'; render(); };
+}
 function enter(code, host){
   ROOM = code; IS_HOST = host; VIEW = host ? 'host' : 'stu'; R = null;
-  // 방에 새로 들어갈 때마다 진행 소식·이전 방 기록을 비운다
-  FEED.length = 0; P = {}; V = {}; let firstSnap = true; lastPhase = null; sheet = null; peek = false; clearTimeout(autoT);
+  FEED.length = 0; P = {}; V = {}; let firstSnap = true; lastPhase = null; sheet = null; peek = false; clearTimeout(autoT); WIZ = null;
   for(const k in MOTION) delete MOTION[k];
   if(unwatch) unwatch();
   unwatch = store.watch(code, (room, ps, vs) => {
     const prevP = firstSnap ? null : P; firstSnap = false; R = room; P = ps || {}; V = vs || {};
-    if(!R){ if(VIEW === 'stu'){ app.innerHTML = '<div class="card result-big"><h1>수업이 끝났습니다</h1><p class="muted">선생님이 방을 정리했어요.</p></div>'; } return; }
+    if(!R){ if(VIEW === 'stu'){ closeWiz(); app.innerHTML = '<div class="card result-big"><h1>수업이 끝났습니다</h1><p class="muted">선생님이 방을 정리했어요.</p></div>'; } return; }
     document.body.dataset.map = mapKey(R.map);
-    if(IS_HOST) hostDuties(prevP);
+    if(IS_HOST){ if(!RO) hostDuties(prevP); }
     else stuDuties();
     if(lastPhase && lastPhase !== R.phase){ if(IS_HOST){ beep(523,.15); setTimeout(() => beep(784,.2), 160); } sheet = null; }
     lastPhase = R.phase;
@@ -1840,50 +2300,55 @@ async function join(){
   if(!mine){
     const back = Object.entries(ps).find(([id, p]) => !p.gone && p.name === name && (!num || !p.num || String(p.num) === String(num)));
     let doc;
-    if(back){ const [oldId, old] = back; doc = {...old, replaces:oldId, joinedAt:old.joinedAt}; toast('다시 들어왔어요 — 팀과 쓴 글이 그대로입니다'); }
+    if(back){ const [oldId, old] = back; doc = {...old, replaces:oldId, joinedAt:old.joinedAt};
+      const od = ls.get(`tg_draft_${code}_${oldId}`, null); if(od && !ls.get(`tg_draft_${code}_${UID}`, null)) ls.set(`tg_draft_${code}_${UID}`, od);   /* 같은 기기에 남은 쓰던 글을 새 번호로 옮긴다 */
+      toast('다시 들어왔어요 — 팀과 쓴 글이 그대로입니다'); }
     else {
-      const list = Object.values(ps).filter(p => !p.gone);
-      const nA = list.filter(p => p.team === 'A').length, nB = list.filter(p => p.team === 'B').length;
+      const list = Object.values(ps).filter(p => !p.gone), ks = sideKeys(r), cnt = k => list.filter(p => p.team === k).length;
       let team = null;
-      if(r.split === 'order') team = nA <= nB ? 'A' : 'B';
-      else if(r.split === 'random') team = nA < nB ? 'A' : nB < nA ? 'B' : (Math.random() < .5 ? 'A' : 'B');
-      else if(r.split === 'num') team = (parseInt(num,10) % 2) ? 'A' : 'B';
+      if(MODE(r) !== 'scale'){
+        const least = () => { const mn = Math.min(...ks.map(cnt)); const c = ks.filter(k => cnt(k) === mn); return c; };
+        if(r.split === 'order') team = least()[0];
+        else if(r.split === 'random'){ const c = least(); team = c[Math.floor(Math.random() * c.length)]; }
+        else if(r.split === 'num') team = ks[((parseInt(num,10) || 1) - 1) % ks.length];
+      }
       const used = new Set(list.map(p => p.anonNo)); let anonNo; do { anonNo = 1 + Math.floor(Math.random()*60); } while(used.has(anonNo) && used.size < 59);
-      const x = team === 'A' ? 8 + Math.random()*36 : team === 'B' ? 56 + Math.random()*36 : 42 + Math.random()*16;
-      doc = {name, num, team, x:Math.round(x), y:Math.round(40 + Math.random()*52), text:'', likes:0, liked:[], read:[], readAll:false, anonNo, joinedAt:now(), r3text:'', r3why:''};
+      doc = {name, num, team, x:posX(team, r), y:Math.round(40 + Math.random()*(MODE(r) === 'scale' ? 44 : 52)), text:'', likes:0, liked:[], read:[], readAll:false, anonNo, joinedAt:now(), r3text:'', r3why:''};
     }
     await store.setPlayer(code, UID, doc);
   }
   enter(code, false);
 }
 
-/* ───────── 교사가 맡는 일: 열쇠 주인, 옮기기 정리, 다시 들어온 학생 정리, 타이머 넘김 ───────── */
+/* ───────── 교사가 맡는 일: 옮기기 정리, 다시 들어온 학생 정리, 타이머 넘김 ───────── */
 let autoT = null;
 function hostDuties(prevP){
   const ps = players();
-  // 다시 들어온 학생: 옛 문서를 지우고 대진·대표 id를 바꿔 끼운다
   ps.forEach(p => { if(p.replaces && P[p.replaces]){ const old = p.replaces;
       store.deletePlayer(ROOM, old); store.updatePlayer(ROOM, p.id, {replaces:{__op:'del'}});
       const patch = {};
-      if((R.matches||[]).some(m => m.a === old || m.b === old)) patch.matches = R.matches.map(m => ({...m, a: m.a === old ? p.id : m.a, b: m.b === old ? p.id : m.b}));
+      if((R.matches||[]).some(m => m.a === old || m.b === old || (m.ids && Object.values(m.ids).includes(old))))
+        patch.matches = R.matches.map(m => m.multi ? {...m, ids:Object.fromEntries(Object.entries(m.ids).map(([k, v]) => [k, v === old ? p.id : v]))} : ({...m, a: m.a === old ? p.id : m.a, b: m.b === old ? p.id : m.b}));
       if(R.r3start && R.r3start[old]) { patch['r3start.' + p.id] = R.r3start[old]; }
+      if(R.r3score && R.r3score[old] != null) { patch['r3score.' + p.id] = R.r3score[old]; }
       if(Object.keys(patch).length) store.updateRoom(ROOM, patch); } });
-  // 황금열쇠 — 먼저 밟은 팀
-  if(R.key && !R.key.team){ const g = ps.filter(p => p.gotKey && p.team).sort((a,b) => a.gotKey - b.gotKey)[0];
-    if(g){ store.updateRoom(ROOM, {'key.team': g.team, 'key.by': g.id}); feed(`${josa(showName(g),'이','가')} 황금열쇠를 주웠습니다 — ${sideName(g.team)} 팀의 3라운드 이동 점수 2배`); beep(988,.25,'triangle'); } }
-  // 옮기기 요청이 반영되면 지운다
   Object.entries(R.moves || {}).forEach(([id, t]) => { if(!P[id] || P[id].team === t) store.updateRoom(ROOM, {['moves.' + id]: {__op:'del'}}); });
-  // 소식
+  Object.entries(R.smoves || {}).forEach(([id, sc]) => { if(!P[id] || P[id].score === sc) store.updateRoom(ROOM, {['smoves.' + id]: {__op:'del'}}); });
   if(prevP){ ps.forEach(p => { const o = prevP[p.id];
       if(!o) { feed(`${josa(showName(p),'이','가')} 들어왔습니다`); beep(880,.06); }
       else { if(!o.text && p.text) feed(`${josa(showName(p),'이','가')} 의견을 올렸습니다`);
+        if(!o.diagDone && p.diagDone) feed(`${josa(showName(p),'이','가')} 스스로 점검까지 마쳤습니다${p.diagFix ? ` (고쳐 쓴 횟수 ${p.diagFix})` : ''}`);
         if((p.likes||0) > (o.likes||0)) { feed(`${josa(showName(p),'이','가')} 좋아요를 받았습니다`); beep(1200,.05,'triangle',.05); }
-        if(o.team && p.team && o.team !== p.team && R.phase === 'r3'){ feed(`${josa(showName(p),'이','가')} ${sideName(p.team)} 쪽으로 건너갔습니다!`); pop('건너감!'); beep(392,.15,'square',.06); setTimeout(() => beep(784,.25,'triangle'), 150); }
-        if(!o.readAll && p.readAll) feed(`${josa(showName(p),'이','가')} 우리 팀 논리를 다 읽었습니다`); } }); }
+        if(R.phase === 'r3' && MODE() === 'scale' && o.score != null && p.score != null && o.score !== p.score){ feed(`${josa(showName(p),'이','가')} ${o.score}점 → ${p.score}점으로 옮겼습니다`); pop('이동!'); beep(392,.15,'square',.06); }
+        else if(o.team && p.team && o.team !== p.team && R.phase === 'r3'){ feed(`${josa(showName(p),'이','가')} ${sideName(p.team)} 쪽으로 건너갔습니다!`); pop('건너감!'); beep(392,.15,'square',.06); setTimeout(() => beep(784,.25,'triangle'), 150); }
+        if(!o.readAll && p.readAll) feed(`${josa(showName(p),'이','가')} ${MODE() === 'scale' ? '친구들' : '우리 팀'} 논리를 다 읽었습니다`); } }); }
   // 2라운드 발언 시간이 끝나면 저절로 넘긴다
   clearTimeout(autoT);
-  if(R.phase === 'r2' && (R.stage === 'left' || R.stage === 'right') && R.rEnd){
-    autoT = setTimeout(() => { if(R.stage === 'left') store.updateRoom(ROOM, {stage:'right', rEnd:now() + DUR.speak*1000}); else if(R.stage === 'right') store.updateRoom(ROOM, {stage:'vote', rEnd:0}); }, Math.max(0, R.rEnd - now()) + 300);
+  const m = (R.matches || [])[R.mi];
+  if(R.phase === 'r2' && R.rEnd && m){
+    const wait = Math.max(0, R.rEnd - now()) + 300;
+    if(m.multi && R.stage === 'speak') autoT = setTimeout(() => { if(R.si + 1 < m.order.length) store.updateRoom(ROOM, {si:R.si + 1, rEnd:now() + DUR.speak*1000}); else store.updateRoom(ROOM, {stage:'vote', rEnd:0}); }, wait);
+    else if(!m.multi && (R.stage === 'left' || R.stage === 'right')) autoT = setTimeout(() => { if(R.stage === 'left') store.updateRoom(ROOM, {stage:'right', rEnd:now() + DUR.speak*1000}); else if(R.stage === 'right') store.updateRoom(ROOM, {stage:'vote', rEnd:0}); }, wait);
   }
 }
 const FEED = [];
@@ -1893,23 +2358,38 @@ function feed(t){ FEED.unshift(new Date().toLocaleTimeString('ko-KR',{hour:'2-di
 function stuDuties(){
   const m = me(); if(!m) return;
   const want = (R.moves || {})[UID];
-  if(want && m.team !== want){ store.updatePlayer(ROOM, UID, {team:want, x: want === 'A' ? 10 + Math.round(Math.random()*30) : 60 + Math.round(Math.random()*30)}); toast(`선생님이 ${sideName(want)} 팀으로 옮겼어요`); }
+  if(want && m.team !== want){ const patch = {team:want, x:posX(want)};
+    if(m.arg) patch.text = composeText(m.arg, {...m, team:want});
+    if((R.phase === 'write' || R.phase === 'r1' || R.phase === 'r2') && !R.r3start){ patch.r3text = ''; patch.r3why = ''; }
+    store.updatePlayer(ROOM, UID, patch); toast(`선생님이 ${sideName(want)} 팀으로 옮겼어요`); return; }
+  const ws = (R.smoves || {})[UID];
+  if(ws != null && m.score !== ws){ const team = scoreTeam(ws), patch = {score:ws, team, x:Math.round(scoreX(ws))};
+    if(m.arg) patch.text = composeText(m.arg, {...m, score:ws, team});
+    if(!R.r3start){ patch.r3text = ''; patch.r3why = ''; }
+    store.updatePlayer(ROOM, UID, patch); toast(`선생님이 ${ws}점 자리로 되돌렸어요`); return; }
+  if((R.phase === 'write' || R.phase === 'r1' || R.phase === 'r2') && !R.r3start && (m.r3text || m.r3why)) store.updatePlayer(ROOM, UID, {r3text:'', r3why:''});
 }
 
 /* ───────── 광장 그리기 ───────── */
-function boardHTML(opts={}){
-  const {team} = calc();
-  return `<div class="mid"></div>
-    <div class="lbl A">${esc(R.sideA)}</div><div class="lbl B">${esc(R.sideB)}</div>
-    <div class="score A">${team.A}</div><div class="score B">${team.B}</div>
-    ${R.key && !R.key.team && R.phase !== 'r3' && R.phase !== 'end' ? `<div class="keyi" style="left:${R.key.x}%;top:${R.key.y}%" title="황금열쇠">🗝️</div>` : ''}`;
+function boardHTML(){
+  const {team} = calc(), mode = MODE();
+  if(mode === 'multi'){
+    const ks = sideKeys(), w = 100 / ks.length;
+    return `<div class="zones">${ks.map(k => `<i class="z${k}"></i>`).join('')}</div>` + ks.slice(1).map((k, i) => `<div class="mid" style="left:${(i+1)*w}%"></div>`).join('') +
+      ks.map((k, i) => `<div class="lbl ${k} m" style="left:${i*w + w/2}%">${esc(sideName(k))}</div><div class="score ${k} m" style="left:${i*w + w/2}%">${team[k]}</div>`).join('');
+  }
+  if(mode === 'scale'){
+    const mx = SC().max; let ticks = ''; for(let s = 0; s <= mx; s++) ticks += `<span style="left:${scoreX(s)}%">${s}</span>`;
+    return `<div class="mid"></div><div class="lbl A">${esc(SC().left)}</div><div class="lbl B">${esc(SC().right)}</div>
+      <div class="score A">${team.A}</div><div class="score B">${team.B}</div><div class="stmt">${esc(SC().statement)}</div><div class="ruler">${ticks}</div>`;
+  }
+  return `<div class="mid"></div><div class="lbl A">${esc(sideName('A'))}</div><div class="lbl B">${esc(sideName('B'))}</div>
+    <div class="score A">${team.A}</div><div class="score B">${team.B}</div>`;
 }
-// 캐릭터 한 명 — 번호표 · 도트 캐릭터(걷는 두 장면) · 이름표
 function tokInner(o){
   return (o.bub ? `<div class="bub">${esc(o.bub)}</div>` : '') + (o.unread ? '<div class="ex">!</div>' : '') + (o.crown ? '<div class="crown">👑</div>' : '') +
     `<div class="av">${esc(o.label)}</div><div class="body"><div class="f0">${spriteSVG(o.id, o.team || 'N', 0)}</div><div class="f1">${spriteSVG(o.id, o.team || 'N', 1)}</div></div>` + (o.name ? `<div class="nm">${esc(o.name)}</div>` : '');
 }
-// 걷기: 이전 자리에서 새 자리로 걸어간다(다시 그려져도 걷던 곳에서 이어서)
 const MOTION = {};
 function walkTo(d, id, x, y){
   const t = performance.now(), m = MOTION[id];
@@ -1925,23 +2405,37 @@ function walkTo(d, id, x, y){
   requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transition = `left ${dur}ms linear, top ${dur}ms linear`; d.style.left = x + '%'; d.style.top = y + '%'; }));
   setTimeout(() => d.classList.remove('walk'), dur);
 }
+const isReader = (m, p) => MODE() === 'scale' ? true : p.team === m.team;   // 1라운드에 읽을 수 있는 친구
+function repIds(){ const s = new Set([...(R.repsA||[]), ...(R.repsB||[])]); Object.values(R.reps || {}).forEach(id => s.add(id)); return s; }
+function bubTip(show, el, text){   // 선생님 화면: 말풍선에 마우스를 올리면 의견 전체를 띄워 보여 준다
+  let t = $('bubTip'); if(!show){ if(t) t.remove(); return; }
+  if(!t){ t = document.createElement('div'); t.id = 'bubTip'; document.body.appendChild(t); }
+  t.textContent = text; const r = el.getBoundingClientRect(), w = Math.min(380, window.innerWidth - 16);
+  t.style.maxWidth = w + 'px'; t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  t.style.top = '0px'; const h = t.offsetHeight; t.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+}
 function drawTokens(board, onTok){
-  const m = me(), mt = m && m.team;
-  const reps = new Set([...(R.repsA||[]), ...(R.repsB||[])]);
+  bubTip(false);
+  const m = me(), mt = m && m.team, reps = repIds();
   const ps = players().sort((a,b) => a.y - b.y);
   ps.forEach(p => {
     const d = document.createElement('div');
-    const unread = !IS_HOST && R.phase === 'r1' && m && p.id !== UID && p.team === mt && p.text && !(m.read||[]).includes(p.id);
+    const unread = !IS_HOST && R.phase === 'r1' && m && p.id !== UID && isReader(m, p) && p.text && !(m.read||[]).includes(p.id);
     const isRep = reps.has(p.id) && R.phase === 'r2';
     d.className = `tok ${p.team || 'N'} ${p.id === UID ? 'me' : ''} ${unread ? 'unread' : ''} ${isRep ? 'rep' : ''}`;
     d.style.setProperty('--d', -((hashStr(p.id) % 28) / 10) + 's');
-    // 말풍선: 1라운드에는 같은 팀 것만, 교사·결과 화면은 모두
-    const showBub = p.text && (IS_HOST || R.phase === 'end' || p.id === UID || (R.phase !== 'write' && p.team === mt) || R.phase === 'r3');
+    const showBub = p.text && (IS_HOST || R.phase === 'end' || p.id === UID || (R.phase !== 'write' && m && isReader(m, p)) || R.phase === 'r3');
     const txt = (R.phase === 'r3' || R.phase === 'end') && p.r3text ? p.r3text : p.text;
-    const label = R.anon && !R.reveal && !(IS_HOST && peek) ? (p.anonNo || '?') : (p.num ? p.num : (showName(p)||'?').slice(-2));
     const hidden = R.anon && !R.reveal && !(IS_HOST && peek);
-    d.innerHTML = tokInner({id:p.id, team:p.team, label:String(label), name:hidden ? (p.id === UID ? '나' : '') : shortName(p), bub:showBub ? txt : '', unread, crown:isRep});
+    const label = MODE() === 'scale' && p.score != null ? p.score + '점' : hidden ? (p.anonNo || '?') : (p.num ? p.num : (showName(p)||'?').slice(-2));
+    d.innerHTML = tokInner({id:p.id, team:p.team, label:String(label), name:hidden ? (p.id === UID ? '나' : (MODE() === 'scale' ? (p.anonNo||'?') + '번' : '')) : shortName(p), bub:showBub ? txt : '', unread, crown:isRep});
     d.onclick = e => { e.stopPropagation(); onTok && onTok(p); };
+    const bb = IS_HOST && d.querySelector('.bub');
+    if(bb){ bb.classList.add('hb'); bb.title = '';
+      bb.onpointerenter = e => { if(e.pointerType === 'mouse') bubTip(true, bb, txt); }; bb.onpointerleave = () => bubTip(false);
+      // 누르는 순간 바로 연다(화면이 새로 그려지거나 터치 화면이어도 놓치지 않게). 캐릭터의 '편 옮기기'로는 넘어가지 않는다
+      bb.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); bubTip(false); if(!document.querySelector('.modal')) readModal(p); };
+      bb.onclick = e => e.stopPropagation(); }   // 말풍선 = 의견 보기 / 캐릭터·번호 = 기존 기능(편 옮기기)
     board.appendChild(d);
     walkTo(d, p.id, p.x, p.y);
   });
@@ -1950,17 +2444,26 @@ function drawTokens(board, onTok){
 /* ───────── 교사 화면 ───────── */
 const PHASES = [['write','준비 · 의견 쓰기'],['r1','1R 논리 모으기'],['r2','2R 대표 대결'],['r3','3R 최종 선택'],['end','결과']];
 function guideText(){
-  const ps = players(), A = teamOf('A').length, B = teamOf('B').length, texts = ps.filter(p => p.text).length;
+  const ps = players(), texts = ps.filter(p => p.text).length, diag = ps.filter(p => p.diagDone).length, ks = sideKeys();
+  const counts = ks.map(k => teamOf(k).length).join(':');
   switch(R.phase){
-    case 'write': return `학생이 다 들어오고 의견이 어느 정도 쌓이면 <b>[1라운드 시작]</b>을 누르세요. <span class="muted">(${ps.length}명 · 의견 ${texts}개 · ${A}:${B})</span>` + (Math.abs(A-B) > 2 && R.split === 'pick' ? '<br>⚠ 한쪽으로 몰렸습니다 — 캐릭터를 눌러 옮기세요.' : '') + (ps.some(p => !p.team) ? '<br>아직 편을 고르지 않은 학생이 있어요(회색).' : '');
-    case 'r1': return `학생들이 우리 팀 논리를 읽고 좋아요(1인 ${LIKES}개)를 줍니다. 좋아요가 모이면 <b>[2라운드 시작]</b> — 팀마다 좋아요 최다 ${REPS}명이 대표가 됩니다.`;
+    case 'write': return `학생이 의견을 쓰고 스스로 점검까지 마치면 <b>[1라운드 시작]</b>을 누르세요. <span class="muted">(${ps.length}명 · 의견 ${texts}개 · 점검 완료 ${diag}명${MODE() === 'scale' ? '' : ' · ' + counts})</span>` + (ps.some(p => !p.team && !(MODE() === 'scale' && p.score != null)) ? '<br>아직 입장을 고르지 않은 학생이 있어요(회색).' : '');
+    case 'r1': return MODE() === 'scale' ? `학생들이 친구들의 논리를 읽고 좋아요(1인 ${LIKES}개)를 줍니다. 그다음 <b>[2라운드 시작]</b> — 가운데보다 왼쪽·오른쪽에서 좋아요 최다 ${REPS}명씩 대표가 됩니다.`
+      : MODE() === 'multi' ? `학생들이 우리 팀 논리를 읽고 좋아요(1인 ${LIKES}개)를 줍니다. 그다음 <b>[2라운드 시작]</b> — 팀마다 좋아요 최다 1명이 대표가 되어 차례로 발언합니다.`
+      : `학생들이 우리 팀 논리를 읽고 좋아요(1인 ${LIKES}개)를 줍니다. 좋아요가 모이면 <b>[2라운드 시작]</b> — 팀마다 좋아요 최다 ${REPS}명이 대표가 됩니다.`;
     case 'r2': return r2Guide();
-    case 'r3': return `마음이 바뀐 학생은 반대편으로 걸어가 바뀐 입장과 이유를 씁니다. 건너가는 학생이 멈추면 <b>[결과 보기]</b>.`;
+    case 'r3': return MODE() === 'scale' ? '생각이 바뀐 학생은 수직선 위 새 점수 자리로 걸어가 바뀐 이유를 씁니다. 옮긴 거리만큼 점수를 받아요. 다 움직이면 <b>[결과 보기]</b>.' : '마음이 바뀐 학생은 다른 편으로 걸어가 바뀐 입장과 이유를 씁니다. 건너가는 학생이 멈추면 <b>[결과 보기]</b>.';
     case 'end': return `<b>[이름 공개]</b>를 누르면 실명이 함께 열립니다. 아래에서 기록을 복사하거나 엑셀로 받을 수 있어요.`;
   }
 }
 function r2Guide(){
   const m = (R.matches||[])[R.mi]; if(!m) return '대진을 준비 중입니다.';
+  if(m.multi){
+    if(R.stage === 'ready') return '대표들의 논리를 읽을 시간을 준 뒤 <b>[① 차례 발언 시작]</b> — 1분씩 차례로 넘어가고, 끝나면 투표가 열립니다.';
+    if(R.stage === 'speak') return `${esc(sideName(m.order[R.si]))} 대표 발언 중 (1분) · ${R.si + 1} / ${m.order.length}`;
+    if(R.stage === 'vote'){ const voters = players().filter(p => !Object.values(m.ids).includes(p.id)); const done = voteList().filter(v => v.mi === R.mi).length; return `투표 ${done} / ${voters.length}명 — 다 넣으면 <b>[③ 공개]</b>`; }
+    if(R.stage === 'reveal') return '결과를 보여 준 뒤 <b>[3라운드 시작]</b>';
+  }
   if(R.stage === 'ready') return '두 논리를 읽을 시간을 준 뒤 <b>[① 왼쪽 발언]</b> — 1분이 끝나면 오른쪽 발언, 투표까지 저절로 넘어갑니다.';
   if(R.stage === 'left') return '왼쪽 대표 발언 중 (1분)';
   if(R.stage === 'right') return '오른쪽 대표 발언 중 (1분)';
@@ -1968,26 +2471,26 @@ function r2Guide(){
   if(R.stage === 'reveal') return (R.matches.length - 1 > R.mi) ? '결과를 보여 준 뒤 <b>[다음 경기]</b>' : (m.final || R.matches.length === 1 ? '결승까지 끝났습니다 → <b>[3라운드 시작]</b>' : '예선이 끝났습니다 → <b>[결승 만들기]</b>');
 }
 function hostView(){
-  const ps = players(), {team} = calc(), m = (R.matches||[])[R.mi];
+  const {team} = calc(), m = (R.matches||[])[R.mi];
   const ph = PHASES.findIndex(x => x[0] === R.phase);
   const joinUrl = location.href.split('?')[0].split('#')[0] + '?room=' + ROOM;
+  const mode = MODE(), ks = sideKeys();
   app.innerHTML = `${mockBanner()}
   <div class="row"><div class="grow"><span class="tag">${esc(R.grade)}학년 ${esc(R.cls)}반 · ${esc(R.subject)}</span><h2 class="topic">${esc(R.topic)}</h2></div>
     <div class="qrbox"><div id="qrSmall" title="눌러서 크게"></div><div><div class="mini muted">입장 코드</div><div class="code">${ROOM}</div><button class="btn sm" id="copyLink">링크 복사</button></div></div></div>
-  <div class="phasebar">${PHASES.map(([k,n],i) => `<span class="${i===ph?'on':''}">${n}</span>`).join('')}</div>
+  <div class="phasebar">${PHASES.map(([k,n],i) => `<span class="${i===ph?'on':i<ph?'back':''}" ${i<ph?`data-back="${k}" title="눌러서 이 단계로 돌아가기"`:''}>${n}</span>`).join('')}</div>
   <div class="hostgrid">
     <div>
-      ${R.phase === 'r2' && m ? arenaHTML(true) : `<div class="board" id="board" data-bg="${document.body.dataset.map}">${boardHTML()}</div>`}
+      ${R.phase === 'r2' && m ? arenaHTML(true) : `<div class="board ${mode}" id="board" data-bg="${document.body.dataset.map}">${boardHTML()}</div>`}
       ${R.phase === 'end' ? resultHTML(true) : ''}
     </div>
     <div style="display:grid;gap:12px;align-content:start">
       <div class="card"><div class="timer" id="timer">--:--</div><div class="row" style="justify-content:center;margin-top:6px"><button class="btn sm" id="plus1">+1분</button><button class="btn sm" id="stopT">시간 멈춤</button></div></div>
       <div class="card"><div class="guide" id="guide">${guideText()}</div><div class="row" style="margin-top:10px;flex-direction:column;align-items:stretch" id="ctl"></div></div>
-      <div class="card"><div class="row"><b>${esc(R.sideA)}</b><span class="tag" style="background:var(--A2)">${teamOf('A').length}명 · ${team.A}점</span></div>
-        <div class="row" style="margin-top:6px"><b>${esc(R.sideB)}</b><span class="tag" style="background:var(--B2)">${teamOf('B').length}명 · ${team.B}점</span></div>
-        ${R.key && R.key.team ? `<div class="mini" style="margin-top:6px">🗝️ 황금열쇠: <b>${esc(sideName(R.key.team))}</b> 팀 (3라운드 이동 점수 2배)</div>` : ''}
+      <div class="card">${ks.map(k => `<div class="row" style="margin-bottom:6px"><b>${esc(sideName(k))}</b><span class="tag" style="background:var(--${k}2)">${teamOf(k).length}명 · ${team[k]}점</span></div>`).join('')}
+        ${mode === 'scale' ? `<div class="row"><b>가운데</b><span class="tag">${teamOf('M').length}명</span></div>` : ''}
         <div class="row" style="margin-top:10px">${R.anon ? `<button class="btn sm" id="peek">${peek ? '이름 가리기' : '이름 보기'}</button>` : ''}<button class="btn sm" id="snd">${SOUND ? '효과음 끄기' : '효과음 켜기'}</button></div>
-        <div class="mini muted" style="margin-top:6px">캐릭터를 누르면 반대편 팀으로 옮깁니다(준비·1라운드).</div></div>
+        <div class="mini muted" style="margin-top:6px">${mode === 'scale' ? '캐릭터를 누르면 그 학생의 글을 봅니다.' : '캐릭터나 번호를 누르면 다른 편으로 옮깁니다(준비·1라운드).'} 말풍선에 마우스를 올리거나 누르면 그 학생의 의견을 볼 수 있어요.</div></div>
       <div class="card"><b>진행 소식</b><div class="feed" id="feed">${FEED.map(esc).join('<br>')}</div></div>
       <div class="card"><button class="btn sm" id="del" style="width:100%">이 방 지우기</button></div>
     </div>
@@ -2002,8 +2505,11 @@ function hostView(){
   let delArm = false; $('del').onclick = async () => { if(!delArm){ delArm = true; $('del').textContent = '정말 지웁니다 — 한 번 더 누르세요'; $('del').style.background = 'var(--bad)'; $('del').style.color = '#fff'; return; }
     $('del').textContent = '지우는 중…'; await store.deleteRoom(ROOM); if(unwatch) unwatch(); toast('방을 지웠습니다'); R = null; VIEW = 'home'; render(); };
   hostControls();
+  app.querySelectorAll('.phasebar [data-back]').forEach(el => el.onclick = () => backModal(el.dataset.back));
   const board = $('board');
-  if(board) drawTokens(board, p => { if(R.phase === 'write' || R.phase === 'r1'){ const to = p.team === 'A' ? 'B' : 'A'; store.updateRoom(ROOM, {['moves.' + p.id]: to}); toast(`${showName(p)} → ${sideName(to)} (학생 화면에서 반영)`); } else readModal(p); });
+  if(board) drawTokens(board, p => {
+    if(mode !== 'scale' && (R.phase === 'write' || R.phase === 'r1')){ const i = ks.indexOf(p.team), to = ks[(i + 1) % ks.length]; store.updateRoom(ROOM, {['moves.' + p.id]: to}); toast(`${showName(p)} → ${sideName(to)} (학생 화면에서 반영)`); }
+    else readModal(p); });
   if(R.phase === 'end') bindResult(true);
   tick();
 }
@@ -2013,34 +2519,92 @@ function hostControls(){
   if(R.phase === 'r1') add('2라운드 시작 — 대표 대결', startR2);
   if(R.phase === 'r2'){
     const m = R.matches[R.mi];
-    if(R.stage === 'ready') add('① 왼쪽 발언 (1분)', () => store.updateRoom(ROOM, {stage:'left', rEnd: now() + DUR.speak*1000}));
-    if(R.stage === 'left') add('② 오른쪽 발언으로', () => store.updateRoom(ROOM, {stage:'right', rEnd: now() + DUR.speak*1000}), '');
-    if(R.stage === 'right') add('③ 투표 열기', () => store.updateRoom(ROOM, {stage:'vote', rEnd:0}), '');
-    if(R.stage === 'vote') add('④ 공개', reveal);
-    if(R.stage === 'reveal'){
-      if(R.mi < R.matches.length - 1) add('다음 경기', () => store.updateRoom(ROOM, {mi: R.mi + 1, stage:'ready', rEnd:0}));
-      else if(!m.final && R.matches.length > 1) add('결승 만들기', makeFinal);
-      else add('3라운드 시작 — 최종 선택', startR3);
+    if(m.multi){
+      if(R.stage === 'ready') add('① 차례 발언 시작 (1분씩)', () => store.updateRoom(ROOM, {stage:'speak', si:0, rEnd: now() + DUR.speak*1000}));
+      if(R.stage === 'speak') add(R.si + 1 < m.order.length ? '다음 대표로' : '② 투표 열기', () => store.updateRoom(ROOM, R.si + 1 < m.order.length ? {si:R.si + 1, rEnd:now() + DUR.speak*1000} : {stage:'vote', rEnd:0}), '');
+      if(R.stage === 'vote') add('③ 공개', reveal);
+      if(R.stage === 'reveal') add('3라운드 시작 — 최종 선택', startR3);
+    } else {
+      if(R.stage === 'ready') add('① 왼쪽 발언 (1분)', () => store.updateRoom(ROOM, {stage:'left', rEnd: now() + DUR.speak*1000}));
+      if(R.stage === 'left') add('② 오른쪽 발언으로', () => store.updateRoom(ROOM, {stage:'right', rEnd: now() + DUR.speak*1000}), '');
+      if(R.stage === 'right') add('③ 투표 열기', () => store.updateRoom(ROOM, {stage:'vote', rEnd:0}), '');
+      if(R.stage === 'vote') add('④ 공개', reveal);
+      if(R.stage === 'reveal'){
+        if(R.mi < R.matches.length - 1) add('다음 경기', () => store.updateRoom(ROOM, {mi: R.mi + 1, stage:'ready', rEnd:0}));
+        else if(!m.final && R.matches.length > 1) add('결승 만들기', makeFinal);
+        else add('3라운드 시작 — 최종 선택', startR3);
+      }
     }
     add('대결 건너뛰고 3라운드로', startR3, 'sm');
   }
   if(R.phase === 'r3') add('결과 보기', () => store.updateRoom(ROOM, {phase:'end', rEnd:0}));
   if(R.phase === 'end') add(R.reveal ? '이름 다시 가리기' : '이름 공개 · 개인 순위', () => store.updateRoom(ROOM, {reveal: !R.reveal}), R.reveal ? '' : 'pri');
 }
+/* ───────── 선생님: 지난 단계로 돌아가기 ───────── */
+function backModal(k){
+  const name = (PHASES.find(x => x[0] === k) || [])[1], i = PHASES.findIndex(x => x[0] === k), cur = PHASES.findIndex(x => x[0] === R.phase);
+  if(i < 0 || i >= cur) return;
+  const notes = [];
+  if(i <= 1 && cur >= 2) notes.push('2라운드 대표 대결은 처음부터 다시 합니다(대표를 다시 뽑고, 투표도 새로 받아요).');
+  if(i <= 2 && cur >= 3) notes.push(MODE() === 'scale' ? '3라운드에서 점수를 옮긴 학생은 원래 점수 자리로 돌아가고, 남긴 ‘바뀐 이유’는 지워집니다.' : '3라운드에서 건너간 학생은 원래 팀으로 돌아가고, 남긴 ‘바뀐 이유’는 지워집니다.');
+  if(k === 'write' || k === 'r1') notes.push('학생들이 쓴 의견과 받은 좋아요는 그대로 남아요.');
+  if(k === 'r2') notes.push('대표 대결은 3라운드로 넘어가기 직전 상태로 돌아가요.');
+  if(k === 'r3') notes.push('3라운드에서 학생들이 옮긴 자리는 그대로예요.');
+  notes.push('타이머는 멈춰 있어요. 필요하면 [+1분]을 눌러 주세요.');
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="card" style="max-width:520px"><h3 style="margin:0 0 8px">‘${esc(name)}’ 단계로 돌아갈까요?</h3>
+    <ul class="mini" style="margin:0 0 12px 18px;padding:0;line-height:1.7">${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="row"><div class="grow"></div><button class="btn" id="bkNo">취소</button><button class="btn pri" id="bkGo">돌아가기</button></div></div>`;
+  document.body.appendChild(d);
+  d.onclick = e => { if(e.target === d || e.target.id === 'bkNo') d.remove(); };
+  $('bkGo').onclick = async () => { $('bkGo').disabled = true; try{ await goBack(k); toast(`‘${name}’ 단계로 돌아왔어요`); }catch(e){ console.error(e); toast('돌아가지 못했어요. 다시 눌러 주세요'); } d.remove(); };
+}
+async function goBack(k){
+  const i = PHASES.findIndex(x => x[0] === k), cur = PHASES.findIndex(x => x[0] === R.phase);
+  const patch = {phase:k, rEnd:0};
+  if(i <= 2 && cur >= 3 && R.r3start){   // 3라운드에서 옮긴 자리 되돌리기 (학생 화면에서 반영)
+    players().forEach(p => {
+      if(MODE() === 'scale'){ const s0 = (R.r3score || {})[p.id]; if(s0 != null && p.score != null && p.score !== s0) patch['smoves.' + p.id] = s0; }
+      else { const t0 = R.r3start[p.id]; if(t0 && p.team && p.team !== t0) patch['moves.' + p.id] = t0; } });
+    patch.r3start = null; patch.r3score = null; patch.r2back = null;
+  }
+  if(i <= 1 && cur >= 2){ Object.assign(patch, {matches:[], mi:-1, res:{}, stage:'ready', si:0, vr:(R.vr || 0) + 1}); }
+  if(k === 'r2'){
+    if(!arr(R.matches).length){ return startR2(); }
+    const b = R.r2back || {}; Object.assign(patch, {stage:b.stage || 'reveal', mi:b.mi != null ? b.mi : Math.max(0, R.matches.length - 1), si:b.si || 0});
+  }
+  if(k === 'r3'){ if(!R.r3start) return startR3(); patch.stage = 'done'; }
+  await store.updateRoom(ROOM, patch);
+}
 async function startR2(){
-  const pick = t => teamOf(t).filter(p => p.text).sort((a,b) => (b.likes||0) - (a.likes||0) || a.joinedAt - b.joinedAt).slice(0, REPS).map(p => p.id);
-  const a = pick('A'), b = pick('B');
-  if(!a.length || !b.length) return toast('양쪽 팀에 의견이 있어야 대결할 수 있어요');
+  const pick = (t, n) => teamOf(t).filter(p => p.text).sort((a,b) => (b.likes||0) - (a.likes||0) || a.joinedAt - b.joinedAt).slice(0, n).map(p => p.id);
+  if(MODE() === 'multi'){
+    const ids = {}; sideKeys().forEach(k => { const a = pick(k, 1); if(a.length) ids[k] = a[0]; });
+    if(Object.keys(ids).length < 2) return toast('의견을 쓴 팀이 둘 이상이어야 대결할 수 있어요');
+    const order = sideKeys().filter(k => ids[k]);
+    return store.updateRoom(ROOM, {phase:'r2', reps:ids, matches:[{multi:true, ids, order, final:true}], mi:0, stage:'ready', si:0, res:{}, rEnd:0});
+  }
+  const a = pick('A', REPS), b = pick('B', REPS);
+  if(!a.length || !b.length) return toast('양쪽에 의견이 있어야 대결할 수 있어요');
   const sa = [...a].sort(() => Math.random() - .5), sb = [...b].sort(() => Math.random() - .5), n = Math.min(sa.length, sb.length);
   const matches = []; for(let i=0;i<n;i++) matches.push({a:sa[i], b:sb[i], final:false});
   if(n === 1) matches[0].final = true;
   await store.updateRoom(ROOM, {phase:'r2', repsA:a, repsB:b, matches, mi:0, stage:'ready', res:{}, rEnd:0});
 }
 async function reveal(){
-  const vs = voteList().filter(v => v.mi === R.mi), na = vs.filter(v => v.pick === 'a').length, nb = vs.filter(v => v.pick === 'b').length;
-  const winner = na > nb ? 'A' : nb > na ? 'B' : 'D';
+  const m = R.matches[R.mi], vs = voteList().filter(v => v.mi === R.mi);
+  if(m.multi){
+    const counts = {}; m.order.forEach(k => counts[k] = 0); vs.forEach(v => { if(counts[v.pick] != null) counts[v.pick]++; });
+    const mx = Math.max(...Object.values(counts)), top = Object.keys(counts).filter(k => counts[k] === mx);
+    const winner = top.length === 1 && mx > 0 ? top[0] : 'draw';
+    await store.updateRoom(ROOM, {stage:'reveal', ['res.' + R.mi]: {counts, winner}});
+    if(winner !== 'draw'){ pop(sideName(winner) + ' 승!'); beep(784,.15); setTimeout(() => beep(1046,.3,'triangle'), 150); }
+    return;
+  }
+  const na = vs.filter(v => v.pick === 'a').length, nb = vs.filter(v => v.pick === 'b').length;
+  const winner = na > nb ? 'A' : nb > na ? 'B' : 'draw';
   await store.updateRoom(ROOM, {stage:'reveal', ['res.' + R.mi]: {a:na, b:nb, winner}});
-  if(winner !== 'D'){ pop(sideName(winner) + ' 승!'); beep(784,.15); setTimeout(() => beep(1046,.3,'triangle'), 150); }
+  if(winner !== 'draw'){ pop(sideName(winner) + ' 승!'); beep(784,.15); setTimeout(() => beep(1046,.3,'triangle'), 150); }
 }
 async function makeFinal(){
   const got = id => voteList().filter(v => { const m = R.matches[v.mi]; return m && !m.final && ((v.pick === 'a' && m.a === id) || (v.pick === 'b' && m.b === id)); }).length;
@@ -2049,8 +2613,9 @@ async function makeFinal(){
   await store.updateRoom(ROOM, {matches: R.matches.concat([{a, b, final:true}]), mi: R.matches.length, stage:'ready', rEnd:0});
 }
 async function startR3(){
-  const start = {}; players().forEach(p => { if(p.team) start[p.id] = p.team; });
-  await store.updateRoom(ROOM, {phase:'r3', r3start:start, rEnd: now() + DUR.r3*1000, stage:'done'});
+  const start = {}, sc = {}; players().forEach(p => { if(p.team) start[p.id] = p.team; if(p.score != null) sc[p.id] = p.score; });
+  const back = R.phase === 'r2' ? {stage:R.stage || 'reveal', mi:R.mi, si:R.si || 0} : (R.r2back || null);
+  await store.updateRoom(ROOM, {phase:'r3', r3start:start, r3score:sc, r2back:back, rEnd: now() + DUR.r3*1000, stage:'done'});
 }
 function qrModal(url){
   const d = document.createElement('div'); d.className = 'modal';
@@ -2058,28 +2623,47 @@ function qrModal(url){
   document.body.appendChild(d); drawQR($('qrBig'), url, 640);
   d.onclick = e => { if(e.target === d || e.target.id === 'qx') d.remove(); };
 }
+// 학생 글을 문장 성격별로 색칠해 보여 준다
+function essayHTML(p, focus){
+  if(!p.arg) return `<p>${esc(p.text || '(아직 쓰지 않았어요)')}</p>`;
+  const parts = composeParts(p.arg, p), srcs = srcList(p.arg);
+  return `<div class="essay ${focus ? 'focus-' + focus : ''}">${parts.map(x => `<span class="p ${x.k}">${esc(x.t)}</span>`).join(' ')}</div>` +
+    (srcs.length ? `<div class="srcs"><b>출처</b>${srcs.map((s, i) => `<div>${i+1}) ${esc(s)}</div>`).join('')}</div>` : '');
+}
 function readModal(p, actions){
   const d = document.createElement('div'); d.className = 'modal';
-  const txt = p.text || '(아직 쓰지 않았어요)';
-  d.innerHTML = `<div class="card reader"><div class="row"><span class="tag" style="background:${p.team==='A'?'var(--A2)':'var(--B2)'}">${esc(sideName(p.team))}</span><b>${esc(showName(p))}</b><span class="muted mini">좋아요 ${p.likes||0}</span></div>
-    <p>${esc(txt)}</p>${p.r3text ? `<div class="guide"><b>건너가서 새로 쓴 입장</b><br>${esc(p.r3text)}<br><span class="muted">바뀐 이유 — ${esc(p.r3why||'')}</span></div>` : ''}
+  d.innerHTML = `<div class="card reader"><div class="row"><span class="tag" style="background:var(--${p.team || 'N'}2, #EEF0F4)">${esc(sideName(p.team))}${MODE() === 'scale' && p.score != null ? ' · ' + p.score + '점' : ''}</span><b>${esc(showName(p))}</b><span class="muted mini">좋아요 ${p.likes||0}${p.diagDone ? ' · ✔ 스스로 점검함' : ''}</span></div>
+    ${essayHTML(p)}${p.r3text ? `<div class="guide"><b>${MODE() === 'scale' ? '생각을 옮기고' : '건너가서'} 새로 쓴 입장</b><br>${esc(p.r3text)}<br><span class="muted">바뀐 이유 — ${esc(p.r3why||'')}</span></div>` : ''}
     <div class="row" style="margin-top:12px" id="mAct"></div></div>`;
   document.body.appendChild(d);
   const act = d.querySelector('#mAct');
   (actions || []).forEach(([t, f, cls, dis]) => { const b = document.createElement('button'); b.className = 'btn ' + (cls||''); b.textContent = t; b.disabled = !!dis; b.onclick = async () => { await f(); d.remove(); }; act.appendChild(b); });
   const close = document.createElement('button'); close.className = 'btn'; close.textContent = '닫기'; close.onclick = () => d.remove(); act.appendChild(close);
-  d.onclick = e => { if(e.target === d) d.remove(); };
+  const opened = performance.now();   // 터치로 연 직후 같은 손가락의 'click'이 바깥 배경에 떨어져 바로 닫히는 것을 막는다
+  d.onclick = e => { if(e.target === d && performance.now() - opened > 450) d.remove(); };
 }
 
 /* ───────── 2라운드 대결 화면 ───────── */
 function arenaHTML(host){
-  const m = R.matches[R.mi], pa = P[m.a] ? {id:m.a, ...P[m.a]} : null, pb = P[m.b] ? {id:m.b, ...P[m.b]} : null;
+  const m = R.matches[R.mi];
   const res = (R.res || {})[R.mi], vs = voteList().filter(v => v.mi === R.mi);
+  if(m.multi){
+    const stageMsg = {ready:'준비 — 대표들의 논리를 읽어 두세요', speak:`${esc(sideName(m.order[R.si] || ''))} 대표 차례 · 1분 안에 다른 편을 설득해 보세요`, vote:'투표 — 가장 설득력 있었던 대표에게 넣으세요 (익명)', reveal:'결과 공개'}[R.stage] || '';
+    const cards = m.order.map((k, i) => { const id = m.ids[k], p = P[id] ? {id, ...P[id]} : null, speak = R.stage === 'speak' && R.si === i;
+      return `<div class="fighter ${k} ${speak ? 'speak' : ''}"><h3>${p ? spriteSVG(p.id, k, 0) : ''} <span class="tag" style="background:var(--${k}2)">${esc(sideName(k))}</span> ${esc(p ? showName(p) : '?')}</h3><p>${esc(p ? p.text : '')}</p>
+        ${res ? `<div class="cnt">${res.counts[k] || 0}표 ${res.winner === k ? '👑' : ''}</div>` : ''}</div>`; }).join('');
+    return `<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">대표 발언</b><span class="muted">${stageMsg}</span></div>
+      <p class="muted" style="margin:4px 0 12px">논제: ${esc(R.topic)}</p>
+      <div class="arena multi" style="--n:${m.order.length}">${cards}</div>
+      ${res ? `<p style="text-align:center;font-size:20px"><b>${res.winner === 'draw' ? '무승부' : esc(sideName(res.winner)) + ' 승'}</b></p>` : (R.stage === 'vote' && host ? `<div class="muted" style="text-align:center;margin-top:8px">${vs.length}명 투표</div>` : '')}
+      <div id="voteArea"></div></div>`;
+  }
+  const pa = P[m.a] ? {id:m.a, ...P[m.a]} : null, pb = P[m.b] ? {id:m.b, ...P[m.b]} : null;
   const pre = R.matches.filter(x => !x.final).length;
   const title = m.final ? '결승' : `경기 ${R.mi + 1} / ${pre}`;
-  const stageMsg = {ready:'준비 — 두 논리를 읽어 두세요', left:'왼쪽 차례 · 1분 안에 상대 팀을 설득해 보세요', right:'오른쪽 차례 · 1분 안에 상대 팀을 설득해 보세요', vote:'투표 — 더 설득력 있었던 논리에 넣으세요 (익명)', reveal:'결과 공개'}[R.stage] || '';
-  const bar = res ? `<div class="votebar"><i style="width:${res.a+res.b ? res.a/(res.a+res.b)*100 : 50}%;background:var(--A)"></i><i style="flex:1;background:var(--B)"></i></div><div class="row" style="justify-content:space-between;margin-top:4px"><b style="color:var(--A)">${res.a}표</b><b>${res.winner === 'D' ? '무승부' : esc(sideName(res.winner)) + ' 승'}</b><b style="color:var(--B)">${res.b}표</b></div>` : (R.stage === 'vote' && host ? `<div class="muted" style="text-align:center;margin-top:8px">${vs.length}명 투표</div>` : '');
-  const f = (p, t) => `<div class="fighter ${t} ${R.stage === (t==='A'?'left':'right') ? 'speak' : ''}"><h3>${p ? spriteSVG(p.id, t, 0) : ''} <span class="tag" style="background:${t==='A'?'var(--A2)':'var(--B2)'}">${esc(sideName(t))}</span> ${esc(p ? showName(p) : '?')}</h3><p>${esc(p ? p.text : '')}</p></div>`;
+  const stageMsg = {ready:'준비 — 두 논리를 읽어 두세요', left:'왼쪽 차례 · 1분 안에 상대 팀을 설득해 보세요', right:'오른쪽 차례 · 1분 안에 상대 팀을 설득해 보세요', vote:'투표 — 더 설득력 있는 논리에 넣으세요 (익명)', reveal:'결과 공개'}[R.stage] || '';
+  const bar = res ? `<div class="votebar"><i style="width:${res.a+res.b ? res.a/(res.a+res.b)*100 : 50}%;background:var(--A)"></i><i style="flex:1;background:var(--B)"></i></div><div class="row" style="justify-content:space-between;margin-top:4px"><b style="color:var(--A)">${res.a}표</b><b>${res.winner === 'draw' || res.winner === 'D' ? '무승부' : esc(sideName(res.winner)) + ' 승'}</b><b style="color:var(--B)">${res.b}표</b></div>` : (R.stage === 'vote' && host ? `<div class="muted" style="text-align:center;margin-top:8px">${vs.length}명 투표</div>` : '');
+  const f = (p, t) => `<div class="fighter ${t} ${R.stage === (t==='A'?'left':'right') ? 'speak' : ''}"><h3>${p ? spriteSVG(p.id, t, 0) : ''} <span class="tag" style="background:var(--${t}2)">${esc(sideName(t))}${MODE() === 'scale' && p && p.score != null ? ' · ' + p.score + '점' : ''}</span> ${esc(p ? showName(p) : '?')}</h3><p>${esc(p ? p.text : '')}</p></div>`;
   return `<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">${title}</b><span class="muted">${stageMsg}</span></div>
     <p class="muted" style="margin:4px 0 12px">논제: ${esc(R.topic)}</p>
     <div class="arena">${f(pa,'A')}<div class="vs">VS</div>${f(pb,'B')}</div>${bar}<div id="voteArea"></div></div>`;
@@ -2087,24 +2671,24 @@ function arenaHTML(host){
 
 /* ───────── 결과 ───────── */
 function resultHTML(host){
-  const {team, ind, crossed} = calc();
-  const win = team.A > team.B ? 'A' : team.B > team.A ? 'B' : null;
-  const tier = n => TIERS.find(t => n >= t.n);
+  const {team, ind, crossed} = calc(), ks = sideKeys();
+  const best = Math.max(...ks.map(k => team[k])), tops = ks.filter(k => team[k] === best);
+  const win = tops.length === 1 ? tops[0] : null;
   const ps = players().sort((a,b) => (ind[b.id]||0) - (ind[a.id]||0));
   const showRank = R.reveal;
   return `<div class="card result-big" style="margin-top:12px">
     <div class="muted">${esc(R.topic)}</div>
     <div class="win">${win ? esc(sideName(win)) + ' 팀 승리' : '무승부'}</div>
     <p class="muted">끝까지 듣고, 용기 있게 말한 모두에게 박수를.</p>
-    <div class="row" style="justify-content:center;gap:40px">
-      ${['A','B'].map(t => `<div><div class="chest" data-t="${t}">🧰</div><div><b style="color:var(--${t})">${esc(sideName(t))}</b> ${team[t]}점</div><div class="mini muted" id="chest${t}">상자를 눌러 열기</div></div>`).join('')}
+    <div class="row" style="justify-content:center;gap:34px">
+      ${ks.map(t => `<div><div class="chest" data-t="${t}">🧰</div><div><b style="color:var(--${t})">${esc(sideName(t))}</b> ${team[t]}점</div><div class="mini muted" id="chest${t}">상자를 눌러 열기</div></div>`).join('')}
     </div>
-    <p>건너간 사람 <b>${crossed.length}명</b>${crossed.length ? ' — 근거를 따져 생각을 고친 용기에 박수를!' : ''}</p>
+    <p>${MODE() === 'scale' ? '생각을 옮긴' : '건너간'} 사람 <b>${crossed.length}명</b>${crossed.length ? ' — 근거를 따져 생각을 고친 용기에 박수를!' : ''}</p>
   </div>
   ${host ? `<div class="card" style="margin-top:12px"><div class="row"><b class="grow">개인 기록 ${showRank ? '' : '<span class="muted mini">(이름 공개 전에는 번호로만 보입니다)</span>'}</b>
      <button class="btn sm" id="xls">엑셀로 받기</button><button class="btn sm" id="copyRec">생기부 문장 복사</button></div>
      <div style="overflow:auto;max-height:420px;margin-top:8px"><table class="rec"><tr><th></th><th>이름</th><th>팀</th><th>점수</th><th>좋아요</th><th>생기부 문장(초안)</th></tr>
-     ${ps.map((p,i) => `<tr><td><input type="checkbox" class="pick" data-id="${p.id}" checked></td><td>${showRank || peek || !R.anon ? esc(p.name) : esc(showName(p))}</td><td>${esc(sideName(p.team))}</td><td>${ind[p.id]||0}</td><td>${p.likes||0}</td><td class="mini">${esc(recordFor(p))}</td></tr>`).join('')}
+     ${ps.map(p => `<tr><td><input type="checkbox" class="pick" data-id="${p.id}" checked></td><td>${showRank || peek || !R.anon ? esc(p.name) : esc(showName(p))}</td><td>${esc(sideName(p.team))}${MODE() === 'scale' && p.score != null ? ' ' + p.score + '점' : ''}</td><td>${ind[p.id]||0}</td><td>${p.likes||0}</td><td class="mini">${esc(recordFor(p))}</td></tr>`).join('')}
      </table></div><p class="mini muted">생기부 문장은 초안입니다. 학생 원문을 확인한 뒤 고쳐 쓰세요.</p></div>` : ''}`;
 }
 function bindResult(host){
@@ -2117,8 +2701,11 @@ function bindResult(host){
     try{ navigator.clipboard.writeText(t).then(() => toast(ids.length + '명의 문장을 복사했어요')).catch(() => toast('복사하지 못했어요')); }catch(e){ toast('복사하지 못했어요'); } };
   $('xls').onclick = () => {
     const {ind} = calc();
-    const rows = players().map(p => [p.num ? Number(p.num) || p.num : '', p.name, sideName(p.team), p.text || '', p.likes || 0, ind[p.id] || 0, R.r3start && R.r3start[p.id] && R.r3start[p.id] !== p.team ? 'O' : '', p.r3text || '', p.r3why || '', recordFor(p)]);
-    const blob = makeXlsx(['번호','이름','최종 팀','처음 쓴 의견','받은 좋아요','개인 점수','건너감','건너가서 쓴 입장','바뀐 이유','생기부 문장(초안)'], rows, [6,9,14,50,9,9,7,40,40,70]);
+    const parts = p => { const o = {claim:'', reason:[], evid:[], counter:'', rebut:''}; if(p.arg) composeParts(p.arg, p).forEach(x => { if(Array.isArray(o[x.k])) o[x.k].push(x.t); else o[x.k] = x.t; }); return o; };
+    const rows = players().map(p => { const o = parts(p);
+      return [p.num ? Number(p.num) || p.num : '', p.name, sideName(p.team) + (p.score != null ? ` (${p.score}점)` : ''), p.text || '', o.reason.join(' '), qaList(p.arg, p.team, p.id).map((x, k) => `${k + 1}) ${x.q} → ${x.a}`).join('\n'), o.evid.join(' '), srcList(p.arg).join(' / '), o.counter, o.rebut,
+        p.diagDone ? 'O' : '', p.diagFix || 0, p.likes || 0, ind[p.id] || 0, R.r3start && R.r3start[p.id] && R.r3start[p.id] !== p.team ? 'O' : (R.r3score && p.score != null && R.r3score[p.id] != null && R.r3score[p.id] !== p.score ? `${R.r3score[p.id]}→${p.score}` : ''), p.r3text || '', p.r3why || '', recordFor(p)]; });
+    const blob = makeXlsx(['번호','이름','최종 입장','처음 쓴 의견(전체)','근거(이유)','생각 모으기(질문·답)','증거(사례)','출처','예상 반론','반박','스스로 점검','고쳐 쓴 횟수','받은 좋아요','개인 점수','건너감·이동','바뀐 입장','바뀐 이유','생기부 문장(초안)'], rows, [6,9,16,60,40,50,40,24,34,34,9,9,9,9,9,36,36,70]);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `토론광장_${R.grade}-${R.cls}_${new Date().toISOString().slice(0,10)}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
   };
 }
@@ -2127,73 +2714,108 @@ function recordFor(p){
   const out = [];
   const t = clean(R.topic).replace(/\?$/, '');
   const startTeam = R.r3start ? R.r3start[p.id] : p.team;
-  out.push(`‘${t}’를 두고 벌인 토론 활동에서 ‘${sideName(startTeam || p.team)}’ 입장에 섬.`);
-  if(p.text) out.push(`‘${clean(p.text).slice(0,50)}’라는 근거를 들어 자신의 입장을 밝힘.`);
+  const startScore = R.r3score && R.r3score[p.id] != null ? R.r3score[p.id] : p.score;
+  out.push(MODE() === 'scale' && startScore != null ? `‘${t}’${josa(t,'을','를').slice(t.length)} 두고 벌인 토론 활동에서 ‘${clean(SC().statement)}’라는 진술에 ${SC().max}점 중 ${startScore}점의 입장을 밝힘.` : `‘${t}’${josa(t,'을','를').slice(t.length)} 두고 벌인 토론 활동에서 ‘${sideName(startTeam || p.team)}’ 입장에 섬.`);
+  const reasons = arr(p.arg && p.arg.reasons).map(r => cleanReason(r && r.body)).filter(Boolean);
+  const nq = AC().how === 'ask' ? qaList(p.arg, p.team).length : 0;
+  if(reasons.length) out.push(nq ? `생각을 여는 질문 ${nq}개에 답하며 모은 생각을 바탕으로 ‘${reasons[0].slice(0,50)} 때문’이라는 근거를 스스로 세워 자신의 주장을 뒷받침함.` : `‘${reasons[0].slice(0,50)} 때문’이라는 근거를 들어 자신의 주장을 뒷받침함.`);
+  else if(p.text) out.push(`‘${clean(p.text).slice(0,50)}’라는 근거를 들어 자신의 입장을 밝힘.`);
+  if(srcList(p.arg).length) out.push('사료나 역사적 사실을 출처와 함께 증거로 제시함.');
+  if(p.arg && p.arg.counter && p.arg.counter.a) out.push('예상되는 반론을 스스로 세우고 이를 반박하여 논증을 완성함.');
+  if(p.diagDone){ const a = AC(), el = ['근거'].concat(a.ev ? ['증거'] : [], a.cr ? ['반론·반박'] : []); const w = el.length === 1 ? '근거를' : el.slice(0,-1).join(', ') + '와 ' + josa(el[el.length-1], '을', '를'); out.push(p.diagFix ? `점검표로 자신의 ${w} 스스로 점검하고 고쳐 씀.` : `점검표로 자신의 ${w} 스스로 점검함.`); }
   if((p.likes||0) >= 2) out.push(`또래 평가에서 좋아요 ${p.likes}개를 받아 근거의 설득력을 인정받음.`);
-  const reps = [...(R.repsA||[]), ...(R.repsB||[])];
-  if(reps.includes(p.id)) out.push('팀원들의 지지로 대표에 뽑혀 상대 팀과의 토론 대결에 나섬.');
-  const opp = voteList().filter(v => { const m = (R.matches||[])[v.mi]; if(!m) return false; const tgt = v.pick === 'a' ? m.a : m.b, tt = v.pick === 'a' ? 'A' : 'B'; return tgt === p.id && v.team !== tt; }).length;
+  if(repIds().has(p.id)) out.push('친구들의 지지로 대표에 뽑혀 다른 입장의 학생들 앞에서 자신의 논리를 발표함.');
+  const opp = voteList().filter(v => { const m = (R.matches||[])[v.mi]; if(!m) return false;
+    if(m.multi) return m.ids[v.pick] === p.id && v.team !== v.pick;
+    const tgt = v.pick === 'a' ? m.a : m.b, tt = v.pick === 'a' ? 'A' : 'B'; return tgt === p.id && v.team !== tt; }).length;
   if(opp) out.push(`토론 뒤 투표에서 자신과 다른 입장에 선 학생 ${opp}명에게서도 표를 얻음.`);
-  const fin = (R.matches||[]).findIndex(m => m.final); const fr = (R.res||{})[fin];
-  if(fin >= 0 && fr){ const fm = R.matches[fin]; if((fr.winner === 'A' && fm.a === p.id) || (fr.winner === 'B' && fm.b === p.id)) out.push('결승 대결에서 이겨 이날 토론의 최종 승자가 됨.'); }
-  if(p.readAll) out.push('같은 팀 학생들의 글을 빠짐없이 읽고 평가에 참여함.');
-  if(startTeam && p.team && startTeam !== p.team && p.r3why) out.push(`상대 팀의 근거를 검토한 뒤 ‘${clean(p.r3why).slice(0,40)}’라는 이유로 자신의 입장을 수정함.`);
+  if(p.readAll) out.push(MODE() === 'scale' ? '친구들의 글을 빠짐없이 읽고 평가에 참여함.' : '같은 팀 학생들의 글을 빠짐없이 읽고 평가에 참여함.');
+  const moved = (startTeam && p.team && startTeam !== p.team) || (MODE() === 'scale' && startScore != null && p.score != null && startScore !== p.score);
+  if(moved && p.r3why) out.push(`다른 입장의 근거를 검토한 뒤 ‘${clean(p.r3why).slice(0,40)}’라는 이유로 자신의 입장을 수정함.`);
   return out.join(' ');
 }
 
 /* ───────── 학생 화면 ───────── */
 function stuTodo(m){
   if(!m) return '들어가는 중…';
-  const myT = m.team ? `<span class="myteam" style="color:${m.team==='A'?'#BAC8FF':'#FFC9A8'}">${esc(sideName(m.team))}</span> 팀` : '아직 팀이 없어요';
+  const mode = MODE();
+  const myT = mode === 'scale' ? (m.score != null ? `<span class="myteam" style="color:#FFE066">${m.score}점</span> 자리` : '아직 자리를 고르지 않았어요') : m.team ? `<span class="myteam" style="color:#FFE066">${esc(sideName(m.team))}</span> 팀` : '아직 팀이 없어요';
+  const writeBtn = '<b>[내 의견 쓰기]</b>';
   switch(R.phase){
-    case 'write': return R.split === 'pick' ? `바닥을 눌러 설 자리를 고르세요 — 선 쪽이 내 팀입니다. 그다음 <b>[내 의견 쓰기]</b>. · ${myT}` : `나는 ${myT}. <b>[내 의견 쓰기]</b>를 눌러 왜 그렇게 생각하는지 한두 문장으로 쓰세요.`;
-    case 'r1': { const left = LIKES - (m.liked||[]).length; return left > 0 ? `친구 캐릭터를 눌러 우리 팀 논리를 읽고, 센 것에 <b>좋아요</b>를 주세요. 남은 좋아요 <b>${left}개</b>` : '좋아요를 다 썼어요. 남은 글은 읽어만 두세요.'; }
-    case 'r2': return '대표 대결 — 발언을 듣고 더 설득력 있는 쪽에 투표하세요. 누가 어디에 넣었는지는 아무도 볼 수 없습니다.';
-    case 'r3': { const was = R.r3start && R.r3start[UID]; if(was && m.team && was !== m.team) return '건너왔습니다 — <b>[건너간 이유 쓰기]</b>를 눌러 바뀐 입장과 이유를 쓰세요.'; return '마지막 선택입니다. 마음이 바뀌었으면 <b>반대편 바닥을 눌러 걸어가세요.</b> 그대로면 그 자리에 있으면 됩니다.'; }
+    case 'write':
+      if(m.text && !m.diagDone) return `나는 ${myT}. <b>[스스로 점검하기]</b>를 눌러 점검을 마쳐야 제출이 끝나요.`;
+      if(!m.text && ls.get(dKey(), null)) return `나는 ${myT}. 아직 제출 전이에요 — <b>[내 의견 이어 쓰기]</b>를 눌러 끝까지 쓰고 스스로 점검을 마치세요.`;
+      if(m.text && m.diagDone) return `나는 ${myT}. <b>제출 완료!</b> 더 고치려면 <b>[내 의견 고치기]</b>, 다시 점검하려면 <b>[스스로 점검하기]</b>를 누르세요. 선생님이 1라운드를 시작할 때까지 기다려요.`;
+      if(mode === 'scale') return m.score == null ? '수직선 위를 눌러 <b>내 생각에 맞는 점수 자리</b>에 서세요. 그다음 ' + writeBtn + '.' : `나는 ${myT}. ${writeBtn}를 눌러 내 주장과 근거를 쓰세요.`;
+      return R.split === 'pick' ? `바닥을 누르거나 ${writeBtn}에서 입장을 고르세요. · ${myT}` : `나는 ${myT}. ${writeBtn}를 눌러 내 주장과 근거를 쓰세요.`;
+    case 'r1': { const left = LIKES - (m.liked||[]).length; const who = mode === 'scale' ? '친구들의' : '우리 팀'; return (m.text && !m.diagDone ? '먼저 <b>[스스로 점검하기]</b>를 끝내세요. ' : '') + (left > 0 ? `친구 캐릭터를 눌러 ${who} 논리를 읽고, 센 것에 <b>좋아요</b>를 주세요. 남은 좋아요 <b>${left}개</b>` : '좋아요를 다 썼어요. 남은 글은 읽어만 두세요.'); }
+    case 'r2': return (m.text ? '' : `아직 의견을 제출하지 않았어요 — <b>[${ls.get(dKey(), null) ? '내 의견 이어 쓰기' : '내 의견 쓰기'}]</b>로 계속 쓸 수 있어요. `) + '대표 대결 — 발언을 듣고 가장 설득력 있는 쪽에 투표하세요. 누가 어디에 넣었는지는 아무도 볼 수 없습니다.';
+    case 'r3': {
+      if(!m.text) return `나는 ${myT}. 아직 의견을 제출하지 않았어요 — 먼저 <b>[${ls.get(dKey(), null) ? '내 의견 이어 쓰기' : '내 의견 쓰기'}]</b>로 의견을 제출해야 ${mode === 'scale' ? '자리를 옮길' : '다른 편으로 건너갈'} 수 있어요.`;
+      if(mode === 'scale'){ const s0 = (R.r3score || {})[UID]; if(s0 != null && m.score != null && s0 !== m.score) return m.r3why ? `${s0}점 → ${m.score}점으로 옮기고 이유를 남겼어요. 고치려면 <b>[바뀐 이유 고치기]</b>를 누르세요.` : `${s0}점 → ${m.score}점으로 옮겼어요 — <b>[옮긴 이유 쓰기]</b>를 눌러 바뀐 생각과 이유를 쓰세요.`; return '마지막 선택입니다. 생각이 바뀌었으면 <b>수직선 위 새 점수 자리를 눌러 걸어가세요.</b> 그대로면 그 자리에 있으면 됩니다.'; }
+      const was = R.r3start && R.r3start[UID]; if(was && m.team && was !== m.team) return m.r3why ? '건너와서 이유를 남겼어요. 고치려면 <b>[바뀐 이유 고치기]</b>를 누르세요.' : '건너왔습니다 — <b>[건너간 이유 쓰기]</b>를 눌러 바뀐 입장과 이유를 쓰세요.'; return '마지막 선택입니다. 마음이 바뀌었으면 <b>다른 편 바닥을 눌러 걸어가세요.</b> 그대로면 그 자리에 있으면 됩니다.'; }
     case 'end': return '수고했어요! 결과를 확인하세요.';
   }
 }
 function stuView(){
   const m = me();
   if(!m){ app.innerHTML = '<div class="card">선생님이 나를 정리했어요. 다시 들어와 주세요.</div>'; return; }
-  const tm = (R.matches||[])[R.mi];
+  const tm = (R.matches||[])[R.mi], mode = MODE();
   app.innerHTML = `${mockBanner()}<div class="stuhead"><div class="row" style="justify-content:space-between"><b>${esc(R.topic)}</b><span class="tag">${esc(PHASES.find(x=>x[0]===R.phase)[1])}</span></div>
     <div class="todo" style="margin-top:8px">${stuTodo(m)}</div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="mini muted">나: ${esc(showName(m))}</span><span class="timer mini" id="timer" style="font-size:20px">--:--</span></div></div>
-    ${R.phase === 'r2' && tm ? arenaHTML(false) : `<div class="board" id="board" data-bg="${document.body.dataset.map}">${boardHTML()}</div>`}
+    ${R.phase === 'r2' && tm ? arenaHTML(false) : `<div class="board ${mode}" id="board" data-bg="${document.body.dataset.map}">${boardHTML()}</div>`}
     ${R.phase === 'end' ? resultHTML(false) + myCard(m) : ''}
     <div class="bar" id="sbar"></div>`;
   const bar = $('sbar'); const add = (t, f, cls='pri') => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = t; b.onclick = f; bar.appendChild(b); };
-  if(R.phase === 'write' || R.phase === 'r1') add(m.text ? '내 의견 고치기' : '내 의견 쓰기', writeModal, m.text ? '' : 'pri');
-  if(R.phase === 'r3'){ const was = R.r3start && R.r3start[UID]; if(was && m.team && was !== m.team) add(m.r3why ? '건너간 이유 고치기' : '건너간 이유 쓰기', r3Modal); }
+  if(R.phase === 'write' || R.phase === 'r1'){
+    const pending = !!ls.get(dKey(), null);   // 쓰다가 점검을 마치지 못한 글
+    if(m.text) add('스스로 점검하기', () => openDiag(), m.diagDone ? '' : 'pri');
+    add(m.text ? '내 의견 고치기' : pending ? '내 의견 이어 쓰기' : '내 의견 쓰기', () => openWiz(), m.text ? '' : 'pri');
+  } else if(lateOK(m)) add(ls.get(dKey(), null) ? '내 의견 이어 쓰기' : '내 의견 쓰기', () => openWiz(), 'pri');   // 아직 제출하지 않은 학생
+  if(R.phase === 'r3'){ const was = R.r3start && R.r3start[UID], s0 = (R.r3score || {})[UID];
+    const moved = mode === 'scale' ? (s0 != null && m.score != null && s0 !== m.score) : (was && m.team && was !== m.team);
+    if(moved) add(m.r3why ? '바뀐 이유 고치기' : (mode === 'scale' ? '옮긴 이유 쓰기' : '건너간 이유 쓰기'), r3Modal); }
   const board = $('board');
-  if(board){
-    drawTokens(board, p => onTokStu(p, m));
-    board.onclick = e => moveMe(e, board, m);
-  }
+  if(board){ drawTokens(board, p => onTokStu(p, m)); board.onclick = e => moveMe(e, board, m); }
   if(R.phase === 'r2' && tm) voteUI(tm, m);
   if(R.phase === 'end') bindResult(false);
   tick();
 }
 function myCard(m){ const {ind} = calc(); const ps = players().sort((a,b) => (ind[b.id]||0) - (ind[a.id]||0)); const rank = ps.findIndex(p => p.id === UID) + 1;
   return `<div class="card" style="margin-top:12px"><b>나의 기록</b> <span class="muted">(나만 보여요)</span><div class="mini" style="margin-top:6px">${ps.length}명 중 ${rank}등 · 받은 좋아요 ${m.likes||0}개 · 점수 ${ind[UID]||0}</div>
-    <p class="mini">내가 쓴 것 — ${esc(m.text||'')}</p>${m.r3text ? `<p class="mini">건너가서 새로 쓴 것 — ${esc(m.r3text)}</p><p class="mini">바뀐 이유 — ${esc(m.r3why)}</p>` : ''}</div>`; }
+    <div class="mini" style="margin-top:8px">${essayHTML(m)}</div>${m.r3text ? `<p class="mini">새로 쓴 것 — ${esc(m.r3text)}</p><p class="mini">바뀐 이유 — ${esc(m.r3why)}</p>` : ''}</div>`; }
 async function moveMe(e, board, m){
   if(R.phase === 'r2' || R.phase === 'end') return;
+  if(WIZ && WIZ.open) return;
+  const mode = MODE();
   const r = board.getBoundingClientRect(); let x = Math.round((e.clientX - r.left) / r.width * 100), y = Math.round((e.clientY - r.top) / r.height * 100);
-  y = Math.max(28, Math.min(96, y)); x = Math.max(3, Math.min(97, x));
-  const locked = R.split !== 'pick' && (R.phase === 'write' || R.phase === 'r1');
-  const lockedPick = R.split === 'pick' && R.phase === 'r1';
-  if((locked || lockedPick) && m.team){ if(m.team === 'A') x = Math.min(x, 46); else x = Math.max(x, 54); }
-  const patch = {x, y};
-  if(R.phase === 'r3' || (R.split === 'pick' && R.phase === 'write')){ const t = x < 50 ? 'A' : 'B'; if(t !== m.team){ patch.team = t; if(R.phase === 'r3'){ const was = R.r3start && R.r3start[UID]; toast(was === t ? '원래 팀으로 돌아왔어요' : '건너왔어요 — 바뀐 입장과 이유를 써 주세요'); if(was !== t) setTimeout(r3Modal, 700); } } }
-  if(R.key && !R.key.team && !m.gotKey && Math.hypot(x - R.key.x, (y - R.key.y) * .56) < 6 && R.phase !== 'r3'){ patch.gotKey = now(); toast('🗝️ 황금열쇠를 주웠어요! 우리 팀의 3라운드 이동 점수가 두 배'); }
+  y = Math.max(28, Math.min(mode === 'scale' ? 86 : 96, y)); x = Math.max(3, Math.min(97, x));
+  const patch = {y};
+  if(mode === 'scale'){
+    const free = R.phase === 'write' || R.phase === 'r3';
+    let s = m.score;
+    if(free){ s = xScore(x); if(R.phase === 'r3' && !m.text && s !== m.score) return toast('먼저 [내 의견 쓰기]로 의견을 제출해야 자리를 옮길 수 있어요'); patch.score = s; patch.team = scoreTeam(s); }
+    if(s == null) return toast('먼저 수직선을 눌러 내 점수 자리를 고르세요');
+    patch.x = Math.round(scoreX(s));
+    if(R.phase === 'r3' && s !== m.score){ const s0 = (R.r3score || {})[UID]; toast(s0 === s ? '처음 자리로 돌아왔어요' : `${s}점 자리로 옮겼어요 — 바뀐 이유를 써 주세요`); if(s0 !== s) setTimeout(r3Modal, 700); }
+    if(R.phase === 'write' && m.arg && s !== m.score) patch.text = composeText(m.arg, {...m, score:s, team:patch.team});
+  } else {
+    const free = R.phase === 'r3' || (R.split === 'pick' && R.phase === 'write');
+    const zone = mode === 'multi' ? zoneOf(x) : (x < 50 ? 'A' : 'B');
+    if(!free && m.team){ if(mode === 'multi'){ const [a, b] = zoneRange(m.team); x = Math.max(a + 3, Math.min(b - 3, x)); } else if(m.team === 'A') x = Math.min(x, 46); else x = Math.max(x, 54); }
+    else if(free && zone !== m.team){ if(R.phase === 'r3' && !m.text && m.team) return toast('먼저 [내 의견 쓰기]로 의견을 제출해야 다른 편으로 건너갈 수 있어요'); patch.team = zone;
+      if(R.phase === 'r3'){ const was = R.r3start && R.r3start[UID]; toast(was === zone ? '원래 팀으로 돌아왔어요' : '건너왔어요 — 바뀐 입장과 이유를 써 주세요'); if(was !== zone) setTimeout(r3Modal, 700); }
+      if(R.phase === 'write' && m.arg) patch.text = composeText(m.arg, {...m, team:zone}); }
+    patch.x = x;
+  }
   await store.updatePlayer(ROOM, UID, patch);
 }
 function onTokStu(p, m){
-  if(p.id === UID) return writeModal();
-  if(R.phase === 'write'){ if(p.team === m.team && p.text) return toast('1라운드가 시작되면 읽을 수 있어요'); return toast(p.team === m.team ? '아직 의견을 쓰지 않았어요' : '상대 팀 논리는 2라운드에 공개'); }
+  if(p.id === UID) return m.text ? readModal(m) : openWiz();
+  const mode = MODE();
+  if(R.phase === 'write'){ if(isReader(m, p) && p.text) return toast('1라운드가 시작되면 읽을 수 있어요'); return toast(isReader(m, p) ? '아직 의견을 쓰지 않았어요' : '다른 편 논리는 2라운드에 공개'); }
   if(R.phase === 'r1'){
-    if(p.team !== m.team) return toast('상대 팀 — 2라운드에 공개');
+    if(!isReader(m, p)) return toast('다른 편 — 2라운드에 공개');
     if(!p.text) return toast('아직 의견을 쓰지 않았어요');
     markRead(p, m);
     const already = (m.liked||[]).includes(p.id), left = LIKES - (m.liked||[]).length;
@@ -2204,9 +2826,9 @@ function onTokStu(p, m){
 async function markRead(p, m){
   if((m.read||[]).includes(p.id)) return;
   const read = new Set([...(m.read||[]), p.id]);
-  const mates = teamOf(m.team).filter(x => x.id !== UID && x.text).map(x => x.id);
+  const mates = players().filter(x => x.id !== UID && x.text && isReader(m, x)).map(x => x.id);
   const all = mates.length > 0 && mates.every(id => read.has(id));
-  const patch = {read: UNION(p.id)}; if(all && !m.readAll){ patch.readAll = true; patch.readTeam = m.team; setTimeout(() => toast('우리 팀 논리를 다 읽었어요! 보너스 +' + PT.readAll), 400); }
+  const patch = {read: UNION(p.id)}; if(all && !m.readAll){ patch.readAll = true; patch.readTeam = m.team; setTimeout(() => toast('논리를 다 읽었어요! 보너스 +' + PT.readAll), 400); }
   await store.updatePlayer(ROOM, UID, patch);
 }
 async function like(p, m){
@@ -2216,43 +2838,424 @@ async function like(p, m){
   await store.updatePlayer(ROOM, p.id, {likes: INC(1)});
   toast(`좋아요 — 나 +${PT.give} · 상대 +${PT.got} (남은 ${LIKES - (m.liked||[]).length - 1}개)`);
 }
-function writeModal(){
-  const m = me(); if(!m) return;
-  if(R.phase !== 'write' && R.phase !== 'r1') return readModal(m);
-  if(!m.team) return toast('먼저 바닥을 눌러 설 자리를 고르세요');
-  const d = document.createElement('div'); d.className = 'modal';
-  d.innerHTML = `<div class="card"><span class="tag" style="background:${m.team==='A'?'var(--A2)':'var(--B2)'}">${esc(sideName(m.team))}</span>
-    <h3 style="margin:8px 0">내 의견 · 또는 내가 던지는 질문</h3><p class="muted mini" style="margin:0">논제: ${esc(R.topic)}</p>
-    <textarea class="t" id="wTxt" maxlength="200" placeholder="나는 ~라고 생각한다. 왜냐하면 ~ 때문이다.">${esc(m.text||'')}</textarea>
-    <div class="mini muted">지금 서 있는 쪽 팀의 의견으로 저장됩니다. 언제든 고칠 수 있어요.</div>
-    <div class="row" style="margin-top:10px"><div class="grow"></div><button class="btn" id="wX">닫기</button><button class="btn pri" id="wOk">저장</button></div></div>`;
-  document.body.appendChild(d); $('wTxt').focus();
-  $('wX').onclick = () => d.remove();
-  $('wOk').onclick = async () => { const t = $('wTxt').value.trim(); if(t.length < 5) return toast('이유나 질문을 조금 더 써 주세요'); await store.updatePlayer(ROOM, UID, {text:t}); d.remove(); toast('저장했어요 — 언제든 고칠 수 있어요'); };
-}
 function r3Modal(){
   const m = me(); if(!m || $('r3m')) return;
+  const scale = MODE() === 'scale', s0 = (R.r3score || {})[UID];
   const d = document.createElement('div'); d.className = 'modal'; d.id = 'r3m';
-  d.innerHTML = `<div class="card"><span class="tag" style="background:${m.team==='A'?'var(--A2)':'var(--B2)'}">${esc(sideName(m.team))} 쪽으로 건너옴</span>
-    <label class="f">바뀐 내 입장 — 새로 쓰기</label><textarea class="t" id="r3t" maxlength="160">${esc(m.r3text||'')}</textarea>
-    <label class="f">왜 마음이 바뀌었나요? (누구의 어떤 근거 때문인지)</label><textarea class="t" id="r3w" maxlength="160">${esc(m.r3why||'')}</textarea>
-    <div class="mini muted">왜 바뀌었는지까지 써야 저장됩니다 — 오늘 활동에서 가장 중요한 기록입니다.</div>
+  d.innerHTML = `<div class="card"><span class="tag" style="background:var(--${m.team || 'N'}2, #EEF0F4)">${scale ? `${s0}점 → ${m.score}점으로 옮김` : esc(sideName(m.team)) + ' 쪽으로 건너옴'}</span>
+    <label class="f">바뀐 내 입장 — 새로 쓰기</label><textarea class="t" id="r3t" maxlength="160" placeholder="${esc(claimFor(m))}">${esc(m.r3text||'')}</textarea>
+    <label class="f">왜 마음이 바뀌었나요? (누구의 어떤 근거·증거 때문인지)</label><textarea class="t" id="r3w" maxlength="160">${esc(m.r3why||'')}</textarea>
+    <div class="mini muted">왜 바뀌었는지까지 써야 저장됩니다 — 오늘 활동에서 가장 중요한 기록입니다. 붙여넣기는 할 수 없어요.</div>
     <div class="row" style="margin-top:10px"><div class="grow"></div><button class="btn" id="r3x">닫기</button><button class="btn pri" id="r3ok">저장</button></div></div>`;
-  document.body.appendChild(d);
+  document.body.appendChild(d); noPaste(d);
   $('r3x').onclick = () => d.remove();
   $('r3ok').onclick = async () => { const t = $('r3t').value.trim(), w = $('r3w').value.trim(); if(!t) return toast('바뀐 입장을 써 주세요'); if(!w) return toast('왜 마음이 바뀌었는지도 한 줄 써 주세요');
     await store.updatePlayer(ROOM, UID, {r3text:t, r3why:w}); d.remove(); toast('바뀐 입장을 남겼어요'); };
 }
 function voteUI(tm, m){
   const area = $('voteArea'); if(!area) return;
-  const vid = R.mi + '_' + UID, mine = V[vid];
+  const vid = (R.vr ? R.vr + '-' : '') + R.mi + '_' + UID, mine = V[vid];
   if(R.stage !== 'vote'){ area.innerHTML = ''; return; }
+  const cast = async pick => { try{ await store.setVote(ROOM, vid, {mi:R.mi, vr:R.vr || 0, pick, team:m.team || null, at:now()}); toast('넣었어요 — 익명입니다'); }catch(e){ toast('이미 넣었어요'); } };
+  if(tm.multi){
+    if(Object.values(tm.ids).includes(UID)){ area.innerHTML = '<p class="muted" style="text-align:center">나는 대표라 투표할 수 없어요.</p>'; return; }
+    if(mine){ area.innerHTML = '<p style="text-align:center"><b>투표 완료</b> — 누가 어디에 넣었는지는 아무도 볼 수 없습니다.</p>'; return; }
+    area.innerHTML = `<div class="row" style="margin-top:12px">${tm.order.map(k => `<button class="btn ${k} grow" data-k="${k}">${esc(sideName(k))} 대표가 가장 설득력 있다</button>`).join('')}</div>`;
+    area.querySelectorAll('button').forEach(b => b.onclick = () => cast(b.dataset.k));
+    return;
+  }
   if(tm.a === UID || tm.b === UID){ area.innerHTML = '<p class="muted" style="text-align:center">나는 선수라 투표할 수 없어요.</p>'; return; }
   if(mine){ area.innerHTML = '<p style="text-align:center"><b>투표 완료</b> — 누가 어디에 넣었는지는 아무도 볼 수 없습니다.</p>'; return; }
   area.innerHTML = `<div class="row" style="margin-top:12px"><button class="btn A grow" id="vA">${esc(sideName('A'))} 쪽이 더 설득력 있다</button><button class="btn B grow" id="vB">${esc(sideName('B'))} 쪽이 더 설득력 있다</button></div>`;
-  const cast = async pick => { try{ await store.setVote(ROOM, vid, {mi:R.mi, pick, team:m.team || null, at:now()}); toast('넣었어요 — 익명입니다'); }catch(e){ toast('이미 넣었어요'); } };
   $('vA').onclick = () => cast('a'); $('vB').onclick = () => cast('b');
 }
+
+/* ───────── 의견 쓰기 (단계별) ─────────
+   입장 고르기 → 근거(이유) → 증거(사례)+출처 → 예상 반론·반박 → 확인 → 스스로 점검 → (점검을 마쳐야) 제출
+   교사가 방을 만들 때 고른 요소만 단계로 나온다. */
+let WIZ = null;
+const STEP_NAME = {side:'입장 고르기', think:'생각 모으기', reason:'근거(이유)', evid:'증거(사례)', counter:'반론·반박', preview:'확인'};
+const dKey = () => `tg_draft_${ROOM}_${UID}`;
+// 제출하지 않은 학생은 2R·3R에도 의견을 이어 쓸 수 있다(3R에서는 의견을 낸 뒤에만 건너가기). 제출한 학생은 준비·1R에만 고치기
+const lateOK = m => (R.phase === 'r2' || R.phase === 'r3') && !!m && !m.text;
+const canWrite = m => R.phase === 'write' || R.phase === 'r1' || lateOK(m);
+function canPickSide(){ return R.phase === 'write' && (MODE() === 'scale' || R.split === 'pick'); }
+function wizSteps(){ const a = AC(), s = []; if(WIZ && WIZ.open && WIZ.pick != null ? WIZ.pick : canPickSide()) s.push('side'); if(a.how === 'ask') s.push('think'); s.push('reason'); if(a.ev) s.push('evid'); if(a.cr) s.push('counter'); s.push('preview'); return s; }
+function blankArg(){ const a = AC(), ep = ePickOn(a); return {reasons:[...Array(a.nR)].map(() => a.how === 'ask' ? {body:'', pick:-1, use:[]} : {body:'', pick:a.how === 'pick' ? null : -1}),
+  qa:[...Array(arr(a.qs).length)].map(() => ''),
+  evid:[...Array(a.nR)].map(() => [...Array(a.ev ? a.nE : 0)].map(() => ({type:'fact', body:'', src:'', pick:ep ? null : -1}))),
+  counter:{a:'', b:''}, rebut:{type:null, a:'', b:''}}; }
+function fitArg(x){
+  const b = blankArg(); x = x || {};
+  const rs = arr(x.reasons), ev = arr(x.evid);
+  b.reasons = b.reasons.map((r, i) => ({...r, ...(rs[i] || {})}));
+  b.evid = b.evid.map((g, i) => g.map((e, j) => ({...e, ...(arr(ev[i])[j] || {})})));
+  if(x.qa) b.qa = b.qa.map((v, i) => arr(x.qa)[i] != null ? String(arr(x.qa)[i]) : v);
+  b.reasons.forEach(r => { if('use' in r) r.use = arr(r.use).filter(k => typeof k === 'number'); });
+  if(x.counter) b.counter = {...b.counter, ...x.counter};
+  if(x.rebut) b.rebut = {...b.rebut, ...x.rebut};
+  return b;
+}
+const picked = v => typeof v === 'number' && v >= 0;
+const wm = () => ({...(me() || {}), ...((WIZ && WIZ.over) || {})});   // 방금 고른 입장까지 반영한 나
+function openWiz(step){
+  const m = me(); if(!m) return;
+  if(!canWrite(m)) return readModal(m);
+  if(!canPickSide() && !m.team && m.score == null) return toast(MODE() === 'scale' ? '먼저 수직선을 눌러 내 점수 자리를 고르세요' : '먼저 바닥을 눌러 설 자리를 고르세요');
+  const draft = ls.get(dKey(), null);
+  WIZ = {open:true, pick:canPickSide(), data:fitArg((draft && draft.data) || m.arg), i:0, tip:false, lad:null, over:null, qn:null, nudge:false, nudged:false};
+  const steps = wizSteps();
+  if(step && steps.includes(step)) WIZ.i = steps.indexOf(step);
+  drawWiz();
+}
+function closeWiz(){ const d = $('wiz'); if(d) d.remove(); if(WIZ) WIZ.open = false; }
+function saveDraft(){ if(WIZ) ls.set(dKey(), {data:WIZ.data}); }
+function readWiz(){
+  const d = $('wiz'); if(!d || !WIZ) return;
+  d.querySelectorAll('[data-f]').forEach(el => { const f = el.dataset.f.split('.'), v = el.value, D = WIZ.data;
+    if(f[0] === 'r') D.reasons[+f[1]].body = v;
+    else if(f[0] === 'q') D.qa[+f[1]] = v;
+    else if(f[0] === 'e') D.evid[+f[1]][+f[2]].body = v;
+    else if(f[0] === 's') D.evid[+f[1]][+f[2]].src = v;
+    else if(f[0] === 'ca') D.counter.a = v; else if(f[0] === 'cb') D.counter.b = v;
+    else if(f[0] === 'ra') D.rebut.a = v; else if(f[0] === 'rb') D.rebut.b = v; });
+  d.querySelectorAll('[data-lad]').forEach(el => { if(WIZ.lad) WIZ.lad.vals[+el.dataset.lad] = el.value; });
+  const us = d.querySelectorAll('[data-use]'); if(us.length){ WIZ.data.reasons.forEach(r => r.use = []);
+    us.forEach(el => { if(el.checked){ const [i, k] = el.dataset.use.split('.').map(Number); WIZ.data.reasons[i].use.push(k); } }); }
+  saveDraft();
+}
+function drawWiz(){
+  if(!WIZ || !WIZ.open) return;
+  const m = wm(), steps = wizSteps(); WIZ.i = Math.min(WIZ.i, steps.length - 1);
+  const st = steps[WIZ.i], claim = claimFor(m);
+  let d = $('wiz'); if(!d){ d = document.createElement('div'); d.className = 'modal'; d.id = 'wiz'; document.body.appendChild(d); }
+  const keepScroll = d.querySelector('.card') ? d.querySelector('.card').scrollTop : 0;
+  const body = st === 'side' ? sideStepHTML(m) : `<div class="claimbox"><span class="mini muted">나의 주장</span><div class="claim">${claim ? esc(claim) : '(먼저 입장을 고르세요)'}</div></div>` +
+    ({think:thinkStepHTML, reason:reasonStepHTML, evid:evidStepHTML, counter:counterStepHTML, preview:previewStepHTML})[st](m);
+  d.innerHTML = `<div class="card wiz"><div class="row" style="justify-content:space-between"><b style="font-size:18px">내 의견 쓰기</b><span class="mini muted">논제: ${esc(R.topic)}</span></div>
+    <div class="wsteps">${steps.map((s, i) => `<span class="${i === WIZ.i ? 'on' : i < WIZ.i ? 'done' : ''}">${i + 1}. ${STEP_NAME[s]}</span>`).join('')}</div>
+    <div id="wBody">${body}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="wPrev" ${WIZ.i === 0 ? 'disabled' : ''}>← 이전</button><div class="grow"></div><button class="btn sm" id="wClose">닫기 (쓰던 글은 이 기기에 남아요)</button>
+      ${st === 'preview' ? '<button class="btn pri" id="wSubmit">스스로 점검하기 →</button>' : '<button class="btn pri" id="wNext">다음 →</button>'}</div></div>`;
+  d.querySelector('.card').scrollTop = keepScroll;
+  noPaste(d); bindWiz(st); lenCounters(d);
+}
+function sideStepHTML(m){
+  if(MODE() === 'scale'){ const sc = SC(); let b = '';
+    for(let s = 0; s <= sc.max; s++) b += `<button class="sbtn ${m.score === s ? 'on' : ''} ${scoreTeam(s)}" data-s="${s}">${s}</button>`;
+    return `<p style="margin:4px 0 8px">진술: <b>‘${esc(sc.statement)}’</b> — 나는 얼마나 동의하나요?</p>
+      <div class="scalepick"><span class="mini">${esc(sc.left)}</span><div class="sbtns">${b}</div><span class="mini">${esc(sc.right)}</span></div>
+      ${m.score != null ? `<div class="claimbox" style="margin-top:12px"><span class="mini muted">나의 주장</span><div class="claim">${esc(claimFor(m))}</div></div>` : ''}`;
+  }
+  return `<p style="margin:4px 0 8px">어느 입장에 설까요? <span class="mini muted">(다음 단계에서도 [이전]을 눌러 다시 고를 수 있어요)</span></p>
+    <div class="sidepick">${sideKeys().map(k => `<button class="spk ${k} ${m.team === k ? 'on' : ''}" data-k="${k}"><b>${esc(sideName(k))}</b><span>${esc(claimFor({team:k}))}</span></button>`).join('')}</div>`;
+}
+function thinkStepHTML(m){
+  const a = AC(), qs = myQs(m.team, UID), D = WIZ.data;
+  if(!qs.length) return `<div class="steplbl">생각 모으기</div><p class="muted">이 입장에는 선생님 질문이 없어요. [다음]을 눌러 근거를 쓰세요.</p>`;
+  const done = k => String(D.qa[qs[k].i] || '').trim().length > 0;
+  if(WIZ.qn == null){ let k = 0; while(k < qs.length && done(k)) k++; WIZ.qn = Math.min(qs.length, k + 1); }
+  const n = Math.min(WIZ.qn, qs.length);
+  const rows = qs.slice(0, n).map((q, k) => `<div class="qcard"><div class="lq"><span class="vno">${k + 1}</span>${esc(q.q)}</div>
+    <textarea class="t" data-f="q.${q.i}" maxlength="120" placeholder="짧게 내 생각을 써 보세요">${esc(D.qa[q.i] || '')}</textarea></div>`).join('');
+  const more = n < qs.length ? `<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" id="qNext">다음 질문 ▶</button>${a.qAll ? '' : '<button class="btn sm" id="qSkip">이 질문은 건너뛰기</button>'}<span class="mini muted">질문 ${n} / ${qs.length}</span></div>` : `<div class="mini muted" style="margin-top:6px">질문 ${qs.length}개를 모두 봤어요. 답을 다 쓰면 [다음 →]을 눌러 근거로 묶어요.</div>`;
+  const nudge = WIZ.nudge ? `<div class="tipbox"><b>잠깐!</b> 질문에 <b>여러 개</b> 답할수록 근거를 만들 재료가 많아져서 근거가 풍부해져요. 남은 질문에도 답해 볼까요?
+    <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" id="nMore">더 답하기</button><button class="btn sm" id="nGo">그래도 넘어가기</button></div></div>` : '';
+  return `<div class="steplbl">생각 모으기 — 질문에 하나씩 답하며 내 생각을 모아요</div>
+    <div class="hint">정답은 없어요. 한 줄이면 충분해요. 모은 답은 다음 단계에서 근거 문장의 재료가 돼요.${a.qAll ? ' (질문에 모두 답해야 넘어갈 수 있어요)' : ''}</div>${rows}${more}${nudge}`;
+}
+function askSlotHTML(m, r, i){
+  const got = qaList(WIZ.data, m.team, UID), use = arr(r.use);
+  const box = got.length ? `<div class="echo" style="background:#F3F0FF"><b>내 생각 모음</b> <span class="mini muted">— 근거에 쓸 답을 체크하세요</span>
+    ${got.map(x => `<label class="qa"><input type="checkbox" data-use="${i}.${x.i}" ${use.includes(x.i) ? 'checked' : ''}> <span class="mini muted">${esc(x.q)}</span><br>→ ${esc(x.a)}</label>`).join('')}
+    <button class="btn sm" data-take="${i}" style="margin-top:4px">고른 답 가져오기 ↓</button></div>` : '';
+  return `${box}<div class="connbox"><b>이어 주는 말</b> ~해야 ~할 수 있기 · ~하면 ~하게 되기 · ~하지 않으면 ~을 잃기 · ~보다 ~이 더 중요하기</div>
+    <div class="frame"><b>${i ? '또 다른 이유는' : '그 이유는'}</b><textarea class="t" data-f="r.${i}" maxlength="160" placeholder="가져온 답을 이어 ‘~기’로 끝나는 한 문장으로 다듬어요">${esc(r.body)}</textarea><b>때문이다.</b></div>`;
+}
+function reasonStepHTML(m){
+  const a = AC(), pick = a.how === 'pick';
+  if(a.how === 'ask'){
+    const slots = WIZ.data.reasons.map((r, i) => `<div class="slot">${a.nR > 1 ? `<div class="slotno">근거 ${i + 1}${i ? ' — 앞에서 쓰지 않은 답을 골라 보세요' : ''}</div>` : ''}${askSlotHTML(m, r, i)}</div>`).join('');
+    return `<div class="steplbl">근거(이유) — 모은 생각을 묶어 한 문장으로 만들어요</div>${slots}
+      <div class="hint">근거는 ‘~기’로 끝나게 쓰세요. 예) 사람들이 ~을 기억할 수 있다 → <i>~이 남아 있어야 사람들이 ~을 기억할 수 있기</i></div>
+      ${ladOn(a) ? `<button class="btn sm" id="wTip">💡 Tip ${WIZ.tip ? '닫기' : ''}</button>${WIZ.tip ? tipHTML(m) : ''}` : ''}`;
+  }
+  const opts = pick ? arr(a.reasons).map((r, i) => ({...r, i})).filter(r => !r.side || r.side === m.team) : [];
+  const slots = WIZ.data.reasons.map((r, i) => {
+    const showFrame = !pick || r.pick != null;
+    const list = pick ? `<div class="opts">${opts.map(o => `<label class="opt ${r.pick === o.i ? 'on' : ''}"><input type="radio" name="rp${i}" data-rp="${i}" value="${o.i}" ${r.pick === o.i ? 'checked' : ''}> ${esc(o.text)}</label>`).join('')}
+      <label class="opt ${r.pick === -1 ? 'on' : ''}"><input type="radio" name="rp${i}" data-rp="${i}" value="-1" ${r.pick === -1 ? 'checked' : ''}> 기타 — 내가 직접 쓰기</label></div>` : '';
+    const frame = showFrame ? `<div class="frame"><b>${i ? '또 다른 이유는' : '그 이유는'}</b><textarea class="t" data-f="r.${i}" maxlength="120" ${pick && picked(r.pick) ? 'readonly' : ''} placeholder="예) 치욕의 역사도 잊으면 같은 일을 다시 겪을 수 있기">${esc(r.body)}</textarea><b>때문이다.</b></div>` : '';
+    return `<div class="slot">${a.nR > 1 ? `<div class="slotno">근거 ${i + 1}</div>` : ''}${list}${frame}</div>`; }).join('');
+  const ref = refQ(a) ? `<div class="echo refq"><b>생각을 여는 질문</b> <span class="mini muted">— 근거를 쓰기 전에 떠올려 보세요 (답을 따로 쓰지 않아도 돼요)</span>
+    <ol>${myQs(m.team, UID).map(q => `<li>${esc(q.q)}</li>`).join('')}</ol></div>` : '';
+  return `<div class="steplbl">근거(이유) — 내 주장을 왜 하는지, 내가 중요하게 여기는 것</div>${ref}${slots}
+    <div class="hint">‘~기’로 끝나게 쓰세요. 예) 잊으면 같은 일을 다시 겪을 수 있기 → <i>그 이유는 잊으면 같은 일을 다시 겪을 수 있기 때문이다.</i></div>
+    ${ladOn(a) ? `<button class="btn sm" id="wTip">💡 Tip ${WIZ.tip ? '닫기' : ''}</button>${WIZ.tip ? tipHTML(m) : ''}` : ''}`;
+}
+function ladQ0(m){
+  if(MODE() === 'scale') return `왜 ${m.score}점이야?`;
+  const l = String(sideName(m.team)).trim(); return /다$/.test(l) ? `왜 ${l}고 생각해?` : `왜 ‘${l}’이야?`;
+}
+// '왜' 사다리 → 근거: 맨 아래 대답부터 거꾸로 잇는다. 앞쪽은 이어 주는 말(~라, ~해서), 맨 끝은 '~기'
+function ladClean(x){ return String(x || '').trim().replace(/[.!?。…~]+$/, '').trim(); }
+// '역사니까'처럼 받침 없는 이름씨 뒤의 '니까'(=이니까)인지 어림잡기 (흔한 움직씨·그림씨 끝 글자는 빼고)
+const VSTEM = '으하되가오보주크쁘프르치내해서나자쓰따타파차뜨끄모두추우배세키기리시이지개래새매떼베어여와워';
+function nounNikka(x){ const m = x.match(/(.)니까$/); if(!m) return false; const c = m[1].charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 0 && !VSTEM.includes(m[1]); }
+function ladLink(x){ x = ladClean(x);
+  if(nounNikka(x)) return x.replace(/니까$/, '라');
+  if(/이니까$/.test(x)) return x.replace(/이니까$/, '이라');
+  if(/(있|없)으니까$/.test(x)) return x.replace(/으니까$/, '어서');
+  if(/하니까$/.test(x)) return x.replace(/하니까$/, '해서');
+  if(/되니까$/.test(x)) return x.replace(/되니까$/, '돼서');
+  return x; }
+function ladGi(x){ x = ladClean(x);
+  if(/기$/.test(x)) return x;
+  if(nounNikka(x)) return x.replace(/니까$/, '이기');
+  return x.replace(/이니까$/, '이기').replace(/으니까$/, '기').replace(/니까$/, '기').replace(/이다$/, '이기').replace(/(있|없)다$/, '$1기'); }
+function ladReason(vals, L){ const v = [...Array(L)].map((_, i) => ladClean(vals[i])).filter(Boolean); if(!v.length) return '';
+  const r = v.slice().reverse(); return r.slice(0, -1).map(ladLink).concat([ladGi(r[r.length - 1])]).join(' '); }
+function tipHTML(m){
+  const L = AC().ladder;
+  let lad = '';
+  if(WIZ.lad){ const v = WIZ.lad.vals; let rows = '', k = 0;
+    for(; k < L; k++){ if(k > 0 && !String(v[k-1] || '').trim()) break;
+      rows += `<div class="lq">${k + 1}단계 · ${k === 0 ? esc(ladQ0(m)) : `왜 ‘${esc(String(v[k-1]).trim())}’?`}</div><input class="t" data-lad="${k}" maxlength="80" placeholder="${k === 0 ? '예) 역사니까' : '예) 잊으면 또 당할 수 있으니까'}" value="${esc(v[k] || '')}">`; }
+    const done = v.length >= L && [...Array(L)].every((_, i) => String(v[i] || '').trim());
+    const last = done ? ladReason(v, L) : '';
+    lad = `<div class="ladder"><div class="mini muted">꼬리에 꼬리를 무는 질문에 한 단계씩 답해 보세요.</div>${rows}
+      ${done ? `<div class="ladend"><div class="mini">맨 아래 대답부터 <b>거꾸로</b> 이으면 근거가 돼요: ${esc([...v.slice(0, L)].reverse().map(s => ladClean(s)).join(' ← '))}</div>
+        <div style="margin-top:4px">→ <i>그 이유는 <b>${esc(last)}</b> 때문이다.</i></div>
+        <button class="btn sm pri" id="ladUse" style="margin-top:6px">거꾸로 이은 말을 근거 칸에 넣기</button> <span class="mini muted">넣은 뒤 어색한 곳을 다듬어 주세요</span></div>`
+        : `<button class="btn sm" id="ladNext" style="margin-top:6px">다음 질문 ▶</button>`}</div>`; }
+  return `<div class="tipbox"><b>꼬리에 꼬리를 무는 질문 (‘왜’ 사다리)</b><br>
+    ① 내 주장에 “왜?”라고 묻고 짧게 답해요.<br>② 그 대답에 또 “왜?”라고 물어요.<br>③ <b>맨 아래 대답부터 거꾸로 이으면</b> 근거가 돼요.
+    <div class="mini muted" style="margin-top:4px">예시) 철거해야 해. → 왜 철거해야 해? → 굴욕적이니까. → 왜 굴욕적이야? → 패배한 기록이니까.<br>→ 거꾸로 이으면: <i>그 이유는 패배한 기록이라 굴욕적이기 때문이다.</i></div>
+    ${WIZ.lad ? '' : '<button class="btn sm" id="wLad" style="margin-top:6px">그래도 잘 모르겠어요</button>'}</div>${lad}`;
+}
+function evidStepHTML(m){
+  const a = AC(), pick = ePickOn(a);
+  const opts = pick ? arr(a.evidences).map((e, i) => ({...e, i})).filter(e => !e.side || e.side === m.team) : [];
+  return `<div class="steplbl">증거(사례) — 내 근거를 보여 주는 역사적 사실이나 사료 기록 + 출처</div>` + WIZ.data.reasons.map((r, i) => {
+    const echo = `<div class="echo">${i ? '또 다른 이유는' : '그 이유는'} ${esc(cleanReason(r.body) || '…')} 때문이다.</div>`;
+    return `<div class="slot">${echo}` + WIZ.data.evid[i].map((e, j) => {
+      const head = j ? '또한 이는' : '이는', tail = j ? '통해서도' : '통해', lock = pick && picked(e.pick), show = !pick || e.pick != null;
+      const list = pick ? `<div class="opts">${opts.map(o => `<label class="opt ${e.pick === o.i ? 'on' : ''}"><input type="radio" name="ep${i}_${j}" data-ep="${i}.${j}" value="${o.i}" ${e.pick === o.i ? 'checked' : ''}> <span class="tag">${o.type === 'record' ? '기록' : '사실'}</span> ${esc(o.text)} <span class="mini muted">〔${esc(o.src)}〕</span></label>`).join('')}
+        <label class="opt ${e.pick === -1 ? 'on' : ''}"><input type="radio" name="ep${i}_${j}" data-ep="${i}.${j}" value="-1" ${e.pick === -1 ? 'checked' : ''}> 기타 — 내가 직접 쓰기</label></div>` : '';
+      const type = show && !lock ? `<div class="seg sm" style="margin:6px 0"><button data-ty="${i}.${j}" data-v="fact" class="${e.type !== 'record' ? 'on' : ''}">역사적 사실</button><button data-ty="${i}.${j}" data-v="record" class="${e.type === 'record' ? 'on' : ''}">사료 기록(인용)</button></div>` : '';
+      const frame = !show ? '' : e.type === 'record'
+        ? `<div class="frame"><b>${head} “</b><textarea class="t" data-f="e.${i}.${j}" maxlength="160" ${lock ? 'readonly' : ''} placeholder="예) 백성이 편안해야 나라가 안정됩니다">${esc(e.body)}</textarea><b>”라는 기록을 ${tail} 알 수 있다.</b></div>${lock ? '' : '<div class="hint">사료 문장을 그대로 옮겨 쓰세요. 따옴표는 저절로 붙어요.</div>'}`
+        : `<div class="frame"><b>${head}</b><textarea class="t" data-f="e.${i}.${j}" maxlength="160" ${lock ? 'readonly' : ''} placeholder="예) 정묘호란을 겪고도 9년 뒤 병자호란이 다시 일어났다">${esc(e.body)}</textarea><b>는 사실을 ${tail} 알 수 있다.</b></div>${lock ? '' : '<div class="hint">‘~다’로 끝나게 쓰세요. 예) 병자호란이 다시 일어났다 → <i>이는 병자호란이 다시 일어났다는 사실을 통해 알 수 있다.</i></div>'}`;
+      const src = show ? `<div class="srcrow"><b>〔출처〕</b><input class="t" data-f="s.${i}.${j}" maxlength="40" ${lock ? 'readonly' : ''} placeholder="예) 학습지 자료 (가) / 교과서 ○쪽 / 『인조실록』" value="${esc(e.src)}"></div>` : '';
+      return `<div class="sub">${a.nE > 1 ? `<div class="slotno">증거 ${j + 1}</div>` : ''}${list}${type}${frame}${src}</div>`; }).join('') + '</div>'; }).join('');
+}
+function counterStepHTML(m){
+  const D = WIZ.data, t = D.rebut.type;
+  return `<div class="steplbl">예상 반론 — 내 근거나 증거에 대해 반대편이 할 만한 말</div>
+    <div class="frame"><b>물론</b><textarea class="t" data-f="ca" maxlength="120" placeholder="예) 삼전도비가 우리 민족의 자존심을 해친다">${esc(D.counter.a)}</textarea><b>고 생각하는 사람도 있을 것이다.</b></div>
+    <div class="hint">‘~다’로 끝나게 쓰세요.</div>
+    <div class="frame"><b>왜냐하면</b><textarea class="t" data-f="cb" maxlength="120" placeholder="예) 비석에 청이 침략을 정당화한 내용이 적혀 있기">${esc(D.counter.b)}</textarea><b>때문이다.</b></div>
+    <div class="steplbl" style="margin-top:14px">반박 — 어떻게 받아칠지 고르세요</div>
+    <label class="opt ${t === 1 ? 'on' : ''}"><input type="radio" name="rbT" value="1" ${t === 1 ? 'checked' : ''}> ① <b>정면 반박</b> — 그 생각이 옳지 않다고 말하기</label>
+    <label class="opt ${t === 2 ? 'on' : ''}"><input type="radio" name="rbT" value="2" ${t === 2 ? 'checked' : ''}> ② <b>인정 후 반박</b> — 일리는 있지만 더 중요한 것이 있다고 말하기</label>
+    ${t === 1 ? `<div class="frame"><b>하지만 그 생각은</b><textarea class="t" data-f="ra" maxlength="120" placeholder="예) 비석을 없애면 굴욕의 역사를 배울 기회도 사라진다">${esc(D.rebut.a)}</textarea><b>는 점에서 옳지 않다.</b></div><div class="hint">‘~다’로 끝나게 쓰세요.</div>` : ''}
+    ${t === 2 ? `<div class="frame"><b>그 말에도 일리가 있다. 하지만</b><textarea class="t" data-f="ra" maxlength="120" placeholder="예) 잘못된 역사를 기억하고 배우는 것">${esc(D.rebut.a)}</textarea><b>이/가 더 중요하다.</b></div><div class="hint">‘~것’처럼 이름으로 끝나게 쓰세요. ‘이/가’는 저절로 맞춰져요.</div>` : ''}
+    ${t ? `<div class="frame"><b>왜냐하면</b><textarea class="t" data-f="rb" maxlength="120" placeholder="예) 비석을 없애면 무엇이 왜곡이었는지 배울 수 없기">${esc(D.rebut.b)}</textarea><b>때문이다.</b></div>` : ''}`;
+}
+function previewStepHTML(m){
+  return `<div class="steplbl">확인 — 친구들에게는 이렇게 보여요</div><div class="prev">${essayHTML({...m, arg:WIZ.data})}</div>
+    <div class="legend"><span class="p reason">근거</span> <span class="p evid">증거</span> <span class="p counter">반론</span> <span class="p rebut">반박</span></div>
+    <div class="mini muted" style="margin-top:8px">아직 제출되지 않았어요. [스스로 점검하기]에서 점검을 끝까지 마쳐야 제출됩니다. 고칠 곳이 있으면 [이전]으로 돌아가세요.</div>`;
+}
+// 글자 수 기준 (띄어쓰기 빼고 센다): 질문 답은 10자 초과, 근거·증거·반론·반박은 20자 초과
+const LIM = () => { const a = AC(), n = (v, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(0, v); };   // 교사가 방 만들 때 정한 기준
+  return {q:n(a.minQ, 10), r:n(a.minR, 15), e:n(a.minE, 15), c:n(a.minC, 15), rb:n(a.minRb, 15)}; };
+const nsLen = x => String(x || '').replace(/\s/g, '').length;
+function stepError(st){
+  const a = AC(), D = WIZ.data, m = wm(), L = s => cleanEnd(s).length;
+  if(st === 'think'){ const qs = myQs(m.team, UID); if(!qs.length) return '';
+    const got = qs.filter(q => nsLen(D.qa[q.i]) > LIM().q).length;
+    const short = qs.find(q => nsLen(D.qa[q.i]) > 0 && nsLen(D.qa[q.i]) <= LIM().q);
+    if(short) return `질문의 답은 띄어쓰기 빼고 ${LIM().q}자보다 길게 써 주세요 (지금 ${nsLen(D.qa[short.i])}자) — “${short.q.slice(0, 20)}${short.q.length > 20 ? '…' : ''}”`;
+    if(a.qAll && got < qs.length){ WIZ.qn = qs.length; return `질문 ${qs.length}개에 모두 답해 주세요 (지금 ${got}개)`; }
+    if(!got) return `질문에 하나 이상 답해 주세요 (띄어쓰기 빼고 ${LIM().q}자보다 길게)`;
+    return ''; }
+  if(st === 'side') return (MODE() === 'scale' ? m.score == null : !m.team) ? (MODE() === 'scale' ? '점수 자리를 골라 주세요' : '입장을 골라 주세요') : '';
+  if(st === 'reason'){ for(const [i, r] of D.reasons.entries()){ const n = a.nR > 1 ? `근거 ${i + 1}: ` : '';
+      if(a.how === 'pick' && r.pick == null) return n + '근거를 고르거나 ‘기타’를 눌러 직접 써 주세요';
+      if(L(cleanReason(r.body)) < 1) return n + '근거(이유)를 써 주세요';
+      if(!picked(r.pick) && nsLen(cleanReason(r.body)) <= LIM().r) return n + `근거(이유)를 띄어쓰기 빼고 ${LIM().r}자보다 길게 써 주세요 (지금 ${nsLen(cleanReason(r.body))}자)`;
+      if(/다$/.test(cleanReason(r.body))) return n + '근거는 ‘~기’로 끝나게 써 주세요 (예: 있다 → 있기)'; } return ''; }
+  if(st === 'evid'){ for(const [i, g] of D.evid.entries()) for(const [j, e] of g.entries()){ const n = `근거 ${i + 1}의 증거${a.nE > 1 ? ' ' + (j + 1) : ''}: `;
+      if(ePickOn(a) && e.pick == null) return n + '증거를 고르거나 ‘기타’를 눌러 직접 써 주세요';
+      if(L(e.body) < 1) return n + '증거를 써 주세요';
+      if(!picked(e.pick) && nsLen(e.body) <= LIM().e) return n + `증거(사례)를 띄어쓰기 빼고 ${LIM().e}자보다 길게 써 주세요 (지금 ${nsLen(e.body)}자)`;
+      if(e.type !== 'record' && !/다$/.test(cleanFact(e.body))) return n + '역사적 사실은 ‘~다’로 끝나게 써 주세요';
+      if(L(e.src) < 1) return n + '출처를 써 주세요'; } return ''; }
+  if(st === 'counter'){ if(L(D.counter.a) < 1) return '예상 반론을 써 주세요'; if(L(D.counter.b) < 1) return '반론의 이유(왜냐하면 ~)도 써 주세요';
+    const cn = nsLen(D.counter.a) + nsLen(D.counter.b); if(cn <= LIM().c) return `예상 반론(두 칸 합쳐서)을 띄어쓰기 빼고 ${LIM().c}자보다 길게 써 주세요 (지금 ${cn}자)`;
+    if(!D.rebut.type) return '반박 방법 ①, ② 중 하나를 골라 주세요'; if(L(D.rebut.a) < 1) return '반박을 써 주세요'; if(L(D.rebut.b) < 1) return '반박의 이유(왜냐하면 ~)도 써 주세요';
+    const rn = nsLen(D.rebut.a) + nsLen(D.rebut.b); if(rn <= LIM().rb) return `반박(두 칸 합쳐서)을 띄어쓰기 빼고 ${LIM().rb}자보다 길게 써 주세요 (지금 ${rn}자)`; return ''; }
+  return '';
+}
+function lenCounters(d){   // 글자 수 표시: 칸 아래에 '띄어쓰기 빼고 n자 / 기준' 을 실시간으로 보여 준다
+  const val = f => { const el = d.querySelector(`[data-f="${f}"]`); return el ? el.value : ''; };
+  const add = (after, key, min, fields) => { if(!after || !(min > 0) || after.nextElementSibling && after.nextElementSibling.dataset.len === key) return;
+    const c = document.createElement('div'); c.className = 'lenc'; c.dataset.len = key; c.dataset.min = min; c.dataset.fields = fields.join(','); after.insertAdjacentElement('afterend', c); };
+  d.querySelectorAll('textarea[data-f]:not([readonly])').forEach(el => { const f = el.dataset.f, k = f.split('.')[0];
+    const L = LIM();
+    if(k === 'q') add(el, f, L.q, [f]);
+    else if(k === 'r' || k === 'e') add(el.closest('.frame') || el, f, k === 'r' ? L.r : L.e, [f]);
+    else if(f === 'cb') add(el.closest('.frame'), 'c', L.c, ['ca', 'cb']);
+    else if(f === 'rb') add(el.closest('.frame'), 'rbt', L.rb, ['ra', 'rb']); });
+  const upd = () => d.querySelectorAll('.lenc').forEach(c => { const n = c.dataset.fields.split(',').reduce((t, f) => t + nsLen(val(f)), 0), min = +c.dataset.min;
+    c.textContent = `띄어쓰기 빼고 ${n}자 / ${min}자보다 길게${c.dataset.fields.includes(',') ? ' (두 칸 합쳐서)' : ''}`; c.classList.toggle('ok', n > min); });
+  upd(); d.querySelectorAll('textarea[data-f]').forEach(el => el.addEventListener('input', upd));
+}
+function bindWiz(st){
+  const d = $('wiz'), steps = wizSteps(), go = i => { readWiz(); WIZ.i = i; drawWiz(); };
+  $('wPrev').onclick = () => go(Math.max(0, WIZ.i - 1));
+  $('wClose').onclick = () => { readWiz(); closeWiz(); toast('쓰던 글은 이 기기에 남아 있어요. 다시 [내 의견 쓰기]를 누르세요.'); };
+  if($('wNext')) $('wNext').onclick = () => { readWiz(); const er = stepError(st); if(er){ drawWiz(); return toast(er); }
+    if(st === 'think' && !AC().qAll && !WIZ.nudged){ const qs = myQs(wm().team, UID), got = qs.filter(q => nsLen(WIZ.data.qa[q.i]) > LIM().q).length;
+      if(got < qs.length){ WIZ.nudge = true; WIZ.nudged = true; drawWiz(); const t = $('nMore'); if(t) t.scrollIntoView({block:'center'}); return; } }
+    WIZ.nudge = false; go(WIZ.i + 1); };
+  if($('qNext')) $('qNext').onclick = () => { readWiz(); const qs = myQs(wm().team, UID), cur = qs[Math.min(WIZ.qn, qs.length) - 1];
+    if(cur && nsLen(WIZ.data.qa[cur.i]) <= LIM().q) return toast(`이 질문의 답을 띄어쓰기 빼고 ${LIM().q}자보다 길게 써 주세요 (지금 ${nsLen(WIZ.data.qa[cur.i])}자)` + (AC().qAll ? '' : ' — 어려우면 건너뛰어도 돼요'));
+    WIZ.qn++; drawWiz(); const f = d.querySelector(`[data-f="q.${(qs[WIZ.qn - 1] || {}).i}"]`); if(f) f.focus(); };
+  if($('qSkip')) $('qSkip').onclick = () => { readWiz(); const qs = myQs(wm().team, UID), cur = qs[Math.min(WIZ.qn, qs.length) - 1];
+    if(cur && nsLen(WIZ.data.qa[cur.i]) <= LIM().q) WIZ.data.qa[cur.i] = '';   // 건너뛴 질문의 짧은 답은 비운다
+    WIZ.qn++; drawWiz(); };
+  if($('nMore')) $('nMore').onclick = () => { readWiz(); WIZ.nudge = false; WIZ.qn = myQs(wm().team, UID).length; drawWiz(); const e = [...d.querySelectorAll('[data-f^="q."]')].find(x => !x.value.trim()); if(e) e.focus(); };
+  if($('nGo')) $('nGo').onclick = () => { readWiz(); WIZ.nudge = false; go(WIZ.i + 1); };
+  d.querySelectorAll('[data-take]').forEach(b => b.onclick = () => { readWiz(); const i = +b.dataset.take, r = WIZ.data.reasons[i];
+    const got = qaList(WIZ.data, wm().team, UID).filter(x => arr(r.use).includes(x.i)).map(x => x.a.replace(/[.。!?]+$/, ''));
+    if(!got.length) return toast('먼저 근거에 쓸 답을 체크해 주세요');
+    r.body = (cleanEnd(r.body) ? r.body.trim() + ' ' : '') + got.join(' '); drawWiz(); toast('가져온 답을 ‘~기’로 끝나는 한 문장으로 다듬어 주세요');
+    const f = d.querySelector(`[data-f="r.${i}"]`); if(f){ f.scrollIntoView({block:'center', behavior:'smooth'}); f.focus({preventScroll:true}); f.setSelectionRange(f.value.length, f.value.length); } });
+  if($('wSubmit')) $('wSubmit').onclick = submitWiz;
+  // 입장 고르기
+  d.querySelectorAll('.spk').forEach(b => b.onclick = async () => { readWiz(); const k = b.dataset.k, m = me(); if(!m || m.team === k) return;
+    WIZ.over = {team:k}; const patch = {team:k, x:posX(k)}; if(m.arg) patch.text = composeText(m.arg, {...m, team:k});
+    drawWiz(); await store.updatePlayer(ROOM, UID, patch); });
+  d.querySelectorAll('.sbtn').forEach(b => b.onclick = async () => { readWiz(); const s = +b.dataset.s, m = me(); if(!m) return;
+    const team = scoreTeam(s); WIZ.over = {score:s, team}; const patch = {score:s, team, x:Math.round(scoreX(s))}; if(m.arg) patch.text = composeText(m.arg, {...m, score:s, team});
+    drawWiz(); await store.updatePlayer(ROOM, UID, patch); });
+  // 목록에서 고르기
+  d.querySelectorAll('[data-rp]').forEach(r => r.onchange = () => { readWiz(); const i = +r.dataset.rp, v = +r.value, slot = WIZ.data.reasons[i];
+    slot.pick = v; slot.body = v >= 0 ? (arr(AC().reasons)[v] || {}).text || '' : ''; drawWiz(); });
+  d.querySelectorAll('[data-ep]').forEach(r => r.onchange = () => { readWiz(); const [i, j] = r.dataset.ep.split('.').map(Number), v = +r.value, e = WIZ.data.evid[i][j];
+    e.pick = v; if(v >= 0){ const o = arr(AC().evidences)[v] || {}; e.body = o.text || ''; e.type = o.type === 'record' ? 'record' : 'fact'; e.src = o.src || ''; } else { e.body = ''; e.src = ''; } drawWiz(); });
+  d.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { readWiz(); const [i, j] = b.dataset.ty.split('.').map(Number); WIZ.data.evid[i][j].type = b.dataset.v; drawWiz(); });
+  d.querySelectorAll('input[name="rbT"]').forEach(r => r.onchange = () => { readWiz(); WIZ.data.rebut.type = +r.value; drawWiz(); });
+  // Tip · '왜' 사다리
+  if($('wTip')) $('wTip').onclick = () => { readWiz(); WIZ.tip = !WIZ.tip; drawWiz(); };
+  if($('wLad')) $('wLad').onclick = () => { readWiz(); WIZ.lad = {vals:[]}; drawWiz(); const f = d.querySelector('[data-lad="0"]'); if(f) f.focus(); };
+  if($('ladNext')) $('ladNext').onclick = () => { readWiz(); const v = WIZ.lad.vals, k = v.findIndex(x => !String(x || '').trim()); const filled = k === -1 ? v.length : k;
+    if(!String(v[filled - 1] || '').trim() && filled === 0) return toast('먼저 첫 질문에 답해 주세요'); drawWiz(); const f = d.querySelector(`[data-lad="${filled}"]`); if(f) f.focus(); };
+  d.querySelectorAll('[data-lad]').forEach(el => el.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); if($('ladNext')) $('ladNext').click(); } });
+  if($('ladUse')) $('ladUse').onclick = () => { readWiz(); const L = AC().ladder, last = ladReason(WIZ.lad.vals, L);
+    const cand = WIZ.data.reasons.filter(r => !picked(r.pick)), slot = cand.find(r => !cleanEnd(r.body)) || cand[0];
+    if(!slot) return toast('고른 근거가 있어요 — ‘기타’를 눌러야 직접 쓸 수 있어요');
+    slot.pick = -1; slot.body = last; drawWiz(); toast('근거 칸에 넣었어요 — 어색한 곳을 다듬어 주세요');
+    const f = d.querySelector(`[data-f="r.${WIZ.data.reasons.indexOf(slot)}"]`); if(f){ f.scrollIntoView({block:'center', behavior:'smooth'}); f.focus({preventScroll:true}); f.setSelectionRange(f.value.length, f.value.length); } };
+}
+async function submitWiz(){
+  readWiz();
+  const steps = wizSteps();
+  for(const [i, s] of steps.entries()){ const er = stepError(s); if(er){ WIZ.i = i; drawWiz(); return toast(er); } }
+  if(!canWrite(me())) return toast('지금은 의견을 고칠 수 없어요');
+  const m = wm(), arg = JSON.parse(JSON.stringify(WIZ.data));
+  arg.reasons.forEach(r => r.body = cleanReason(r.body));
+  arg.evid.forEach(g => g.forEach(e => { e.body = e.type === 'record' ? cleanQuote(e.body) : cleanFact(e.body); e.src = cleanEnd(e.src); }));
+  ls.set(dKey(), {data:arg});   // 아직 제출 전 — 점검을 마칠 때까지 이 기기에만 둔다
+  closeWiz(); toast('이제 스스로 점검해 볼까요? 점검을 마쳐야 제출돼요.');
+  openDiag(arg);
+}
+
+/* ───────── 스스로 점검 (화면 왼쪽: 내 글 / 오른쪽: 체크리스트) ───────── */
+let DG = null;
+const DG_NAME = {reason:'근거(이유) 점검', evid:'증거(사례) 점검', counter:'반론·반박 점검'};
+function diagGroups(){ const a = AC(), g = ['reason']; if(a.ev) g.push('evid'); if(a.cr) g.push('counter'); return g; }
+function diagItems(g, arg){
+  const a = AC();
+  if(g === 'reason'){
+    const usedPick = a.how === 'pick' && arr(arg && arg.reasons).some(r => r && picked(r.pick));
+    const valHint = ladOn(a) ? '💡 Tip의 ‘왜’ 사다리로 내가 중요하게 여기는 것을 찾아보세요.' : refQ(a) ? '‘생각을 여는 질문’을 다시 읽고, 내가 가장 중요하게 여기는 것을 근거에 넣어 보세요.' : '“이게 왜 중요하지?”라고 스스로 물어보고, 그 대답을 근거에 넣어 보세요.';
+    if(a.how === 'ask') return [
+      ['qa', '질문에 답하며 모은 내 생각이 근거에 들어 있다.', '‘내 생각 모음’에서 답을 체크하고 [고른 답 가져오기]로 다시 묶어 보세요.'],
+      ['value', '근거에 내가 무엇을 중요하게 여기는지 드러난다.', '‘가장 중요하게 생각하는 것’을 묻는 질문의 답을 근거에 넣어 보세요.'],
+      ['repeat', '근거가 주장을 그대로 되풀이하지 않는다. (✗ 보전해야 하는 이유는 보전이 중요하기 때문이다)', '내 주장대로 하면 무엇이 좋아지는지를 근거에 넣어 보세요.'],
+      ['sent', '가져온 답들을 이어 읽었을 때 한 문장으로 자연스럽다.', '소리 내어 읽어 보고 어색한 곳에 ‘~해서’, ‘~하면’, ‘~해야’ 같은 이어 주는 말을 넣어 보세요.'],
+      ['own', 'AI나 다른 사람의 글을 베끼지 않고 내 생각으로 썼다.', '서툴러도 괜찮아요. 내 생각으로 다시 써 주세요.']
+    ].map(x => [...x, 'reason']);
+    return (usedPick ? [
+      ['side', '내가 고른 근거가 내 주장과 같은 편이다.', '내 주장을 뒷받침하는 근거를 다시 골라 보세요.'],
+      ['own', '고른 근거를 친구에게 내 말로 다시 설명할 수 있다.', '근거를 소리 내어 읽고 무슨 뜻인지 짝에게 설명해 보세요. 어렵다면 다른 근거를 고르거나 ‘기타’로 직접 써 보세요.'],
+      ['value', '근거에 내가 무엇을 중요하게 여기는지 드러난다. (예: 교훈, 자존심, 정확한 사실, 백성의 삶)', valHint]
+    ] : [
+      ['repeat', '근거가 주장을 그대로 되풀이하지 않는다. (✗ 보전해야 하는 이유는 보전이 중요하기 때문이다)', '내 주장에 ‘왜?’를 한 번 더 묻고, 그 대답을 근거로 써 보세요.'],
+      ['feel', '‘좋다, 싫다, 화난다’ 같은 기분만 쓰지 않았다.', '기분 대신, 왜 그렇게 느끼는지 까닭을 써 보세요.'],
+      ['value', '근거에 내가 무엇을 중요하게 여기는지 드러난다. (예: 교훈, 자존심, 정확한 사실, 백성의 삶)', valHint],
+      ['why', '친구가 “왜?”라고 물으면 내 말로 설명할 수 있다.', '설명이 어렵다면 내가 이해한 쉬운 말로 바꿔 써 보세요.'],
+      ['own', 'AI나 다른 사람의 글을 베끼지 않고 내 생각으로 썼다.', '서툴러도 괜찮아요. 내 생각으로 다시 써 주세요.']
+    ]).map(x => [...x, 'reason']);
+  }
+  if(g === 'evid') return [
+    ['real', '증거는 내 생각이 아니라 실제로 있었던 일이나 사료(기록)의 내용이다.', '‘~해야 한다’, ‘~라고 생각한다’는 증거가 아니에요. 학습지·교과서에서 사실이나 사료 문장을 찾아 쓰세요.'],
+    ['src', '출처를 구체적으로 적었다. (예: 학습지 자료 (가), 교과서 ○쪽, 『○○실록』)', '어디에서 찾았는지 자료 이름과 쪽수를 적어 주세요.'],
+    ['check', '출처를 다시 펼쳐 보니 내가 쓴 내용이 정말 그곳에 있다.', '출처를 펼쳐 보고 내용을 정확하게 고쳐 주세요.'],
+    ['link', '증거가 바로 앞의 근거(이유)를 보여 준다. (‘이는’이 가리키는 내 이유와 이어진다)', '이 증거가 내 이유를 정말 보여 주는지 다시 읽고, 더 알맞은 증거로 바꿔 보세요.']
+  ].map(x => [...x, 'evid']);
+  return [
+    ['target', '예상 반론이 내 근거나 증거를 겨냥한다. (엉뚱한 이야기가 아니다)', '반대편이 내 근거·증거에 대해 할 만한 말로 바꿔 써 보세요.'],
+    ['real', '반대편 친구가 실제로 할 만한 그럴듯한 반론이다.', '너무 약한 반론은 반박해도 설득력이 없어요. 반대편이라면 어떻게 말할지 상상해 보세요.'],
+    ['answer', '반박이 그 반론에 직접 답한다.', '반론의 핵심을 다시 읽고, 바로 그것에 답해 주세요.'],
+    ['reason', '반박에도 이유(왜냐하면 ~)가 있다.', '‘왜냐하면 ~ 때문이다’를 알맞게 채워 주세요.'],
+    ['keep', '반박하고 나서도 내 주장이 그대로 유지된다.', '반박이 오히려 상대 주장을 돕고 있지 않은지 살펴보세요.']
+  ].map(x => [...x, 'counter']);
+}
+function openDiag(argOverride){
+  const m = me(); if(!m) return;
+  const arg = argOverride || m.arg; if(!arg) return openWiz();
+  DG = {arg, g:0, ans:{}, no:null};
+  drawDiag();
+}
+function drawDiag(){
+  if(!DG) return;
+  const m = {...me(), arg:DG.arg}, gs = diagGroups(), g = gs[DG.g], items = diagItems(g, DG.arg);
+  let d = $('diag'); if(!d){ d = document.createElement('div'); d.className = 'modal'; d.id = 'diag'; document.body.appendChild(d); }
+  const all = items.every(([k]) => DG.ans[g + '_' + k] === 'y');
+  d.innerHTML = `<div class="card diagc"><div class="row" style="justify-content:space-between"><b style="font-size:18px">스스로 점검하기</b><span class="tag">${DG.g + 1} / ${gs.length} · ${DG_NAME[g]}</span></div>
+    <div class="diag">
+      <div class="dleft"><div class="mini muted" style="margin-bottom:6px">내가 쓴 글 — 지금 점검하는 부분이 진하게 보여요</div>${essayHTML(m, g)}</div>
+      <div class="dright"><b>${DG_NAME[g]}</b><div class="mini muted">하나씩 읽고 솔직하게 답해 주세요. ‘아니요’면 고치러 갈 수 있어요.</div>
+        ${items.map(([k, q, fix]) => { const a = DG.ans[g + '_' + k];
+          return `<div class="ck ${a === 'y' ? 'yes' : a === 'n' ? 'no' : ''}"><div>${esc(q)}</div><div class="yn"><button class="btn sm ${a === 'y' ? 'pri' : ''}" data-y="${k}">예</button><button class="btn sm" data-n="${k}">아니요</button></div>
+            ${a === 'n' ? `<div class="fix">💡 ${esc(fix)}<br><button class="btn sm pri" data-fix="${k}" style="margin-top:6px">고치러 가기 →</button></div>` : ''}</div>`; }).join('')}
+        <div class="row" style="margin-top:10px"><button class="btn" id="dPrev">${DG.g ? '← 이전 점검' : '← 이전 (내 의견 쓰기)'}</button><div class="grow"></div>
+          <button class="btn pri" id="dNext" ${all ? '' : 'disabled'}>${DG.g + 1 < gs.length ? '다음 점검 →' : '점검 끝 — 제출 완료'}</button></div>
+        ${all ? '' : '<div class="mini muted" style="margin-top:4px">모든 항목이 ‘예’여야 다음으로 넘어갈 수 있어요.</div>'}
+      </div></div></div>`;
+  d.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { DG.ans[g + '_' + b.dataset.y] = 'y'; drawDiag(); });
+  d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { DG.ans[g + '_' + b.dataset.n] = 'n'; drawDiag(); });
+  d.querySelectorAll('[data-fix]').forEach(b => b.onclick = async () => { const it = items.find(x => x[0] === b.dataset.fix);
+    closeDiag(); await store.updatePlayer(ROOM, UID, {diagFix: INC(1)}); openWiz(it ? it[3] : 'reason'); });
+  $('dPrev').onclick = () => { if(DG.g){ DG.g--; drawDiag(); return; }
+    const arg = DG.arg; if(!ls.get(dKey(), null)) ls.set(dKey(), {data:arg});   // 쓰던 글을 그대로 가지고 돌아간다(아직 제출 전)
+    closeDiag(); openWiz('preview'); };
+  $('dNext').onclick = async () => {
+    if(DG.g + 1 < gs.length){ DG.g++; drawDiag(); return; }
+    const ans = {...DG.ans}, arg = JSON.parse(JSON.stringify(DG.arg)), m = wm();
+    closeDiag();
+    // 점검을 마친 글만 제출 — 예전에 낸 글·점검 기록은 새 글로 통째로 바꾼다
+    try{ await store.updatePlayer(ROOM, UID, {arg, text:composeText(arg, m), srcs:srcList(arg), diagDone:true, diag:ans, submittedAt:now()}); }
+    catch(e){ console.error(e); toast('저장하지 못했어요 — 인터넷 연결을 확인하고 [스스로 점검하기]를 다시 눌러 주세요'); render(); return; } closeWiz(); try{ localStorage.removeItem(dKey()); }catch(e){}
+    window.scrollTo(0, 0); render();
+    pop('점검 완료!'); toast(R.phase === 'write' ? '제출 완료! 친구들이 1라운드에 내 글을 읽게 됩니다.' : R.phase === 'r3' ? (MODE() === 'scale' ? '제출 완료! 이제 마음이 바뀌었다면 자리를 옮길 수 있어요.' : '제출 완료! 이제 마음이 바뀌었다면 다른 편으로 건너갈 수 있어요.') : '제출 완료!');
+  };
+}
+function closeDiag(){ const d = $('diag'); if(d) d.remove(); DG = null; }
 
 /* ───────── 타이머 ───────── */
 let tickT = null;
